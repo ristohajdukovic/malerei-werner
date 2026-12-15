@@ -22,6 +22,9 @@ with sync_playwright() as p:
     check(pg.locator('img[loading=lazy]').count() >= 4 and all(pg.locator('img').nth(i).get_attribute('width') for i in range(pg.locator('img[width]').count())), 'lazy images with dimensions')
     sb = pg.locator('.account'); check(sb.count() == 1 and 'Im Gegenzug hat der Betrieb' in sb.inner_text() and sb.inner_text().index('Hinweis') < sb.inner_text().index('TESTTEXT'), 'disclosure sits before the account')
     check('Ähnliches Projekt anfragen' in pg.locator('#kontakt h2').inner_text() and 'Bezug: Projekt' in pg.locator('.ref').inner_text(), 'ends with Ähnliches Projekt anfragen with neutral reference')
+    for _ in range(5):
+        if pg.locator('#f-name').is_visible() or not pg.locator('#wz-next').is_visible(): break
+        pg.click('#wz-next'); pg.wait_for_timeout(60)
     pg.fill('#f-name', 'T'); pg.fill('#f-kontakt', '+43 1 2345678'); pg.click('#f-submit'); pg.wait_for_timeout(200)
     t = pg.locator('#vorschau').inner_text()
     check('Bezug' in t and 'Projekt „' in t and '€' not in t and 'Streichfläche' not in t, 'reference passed, no price or dimensions attached')

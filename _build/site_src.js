@@ -76,6 +76,7 @@ const summary = res => C.summarize(res, PRICED);
 
 /* ---------- enquiry form ---------- */
 const form = $('anfrage');
+let wzRefresh = () => {};
 const renderForm = () => {
   if (!form) return;
   const res = attached ? result() : null, box = $('est');
@@ -83,6 +84,7 @@ const renderForm = () => {
     const s = summary(res);
     $('est-p').textContent = s.title; $('est-d').textContent = s.line; box.hidden = false; $('noest').hidden = true;
   } else { if (attached) detach(); box.hidden = true; $('noest').hidden = false; }
+  wzRefresh();
 };
 /* contact check: same rules as server/enquiry_app.py (shared vectors in tests/contact_vectors.json) */
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
@@ -169,6 +171,68 @@ if (form) {
     if (j && j.code === 'spam') { token = ''; getToken(); }
     failure((j && j.message) || 'Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal oder rufen Sie an.', j && j.fields);
   };
+
+
+  /* --- step-by-step form: taps fill the same fields the plain form uses (f-bezirk, f-zeit, f-text) --- */
+  const wz = $('wz');
+  if (wz) {
+    const steps = [...wz.querySelectorAll('.wz-step')], nav = $('wz-nav'), nextB = $('wz-next'), backB = $('wz-back');
+    const pick = { was: [], groesse: '', bezirk: '', wann: '' };
+    let cur = 'was';
+    const sizeAsked = () => !(attached && (() => { const r = result(); return r && r.ok; })());
+    const order = () => steps.map(x => x.dataset.s).filter(id => id !== 'groesse' || sizeAsked()).concat('kontakt');
+    const compose = () => {                                            // the sentence the plain form's text box would hold
+      const parts = [];
+      if (pick.was.length) parts.push('Gewünscht: ' + pick.was.join(', ') + '.');
+      if (pick.groesse) parts.push('Größe der Wohnung: ' + pick.groesse + '.');
+      if (parts.length) $('f-text').value = parts.join(' ');
+    };
+    const paint = () => {
+      const o = order(), i = o.indexOf(cur), last = cur === 'kontakt';
+      form.dataset.step = cur;
+      for (const x of steps) x.hidden = x.dataset.s !== cur;
+      $('wz-count').textContent = last ? `Letzte Angabe · ${o.length} von ${o.length}` : `Frage ${i + 1} von ${o.length}`;
+      $('wz-fill').style.width = Math.round(((i + 1) / o.length) * 100) + '%';
+      backB.hidden = i === 0;
+      const has = cur === 'was' ? pick.was.length > 0 : !!pick[cur];
+      nextB.textContent = has ? 'Weiter' : 'Überspringen'; nextB.classList.toggle('ghost', !has);
+    };
+    const sync = () => {
+      for (const b of wz.querySelectorAll('.wz-o')) {
+        const k = b.closest('.wz-step').dataset.s, v = b.dataset.v;
+        b.setAttribute('aria-pressed', String(k === 'was' ? pick.was.includes(v) : pick[k] === v));
+      }
+    };
+    const go = (id, focus) => {
+      cur = id; paint();
+      if (focus) { const t = id === 'kontakt' ? form.querySelector('.wz-q') : wz.querySelector(`.wz-step[data-s="${id}"] legend`); if (t) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); } }
+    };
+    const step = d => { const o = order(), i = Math.max(0, Math.min(o.length - 1, o.indexOf(cur) + d)); go(o[i], true); };
+    const init = () => {
+      pick.was = []; pick.groesse = ''; pick.bezirk = $('f-bezirk').value; pick.wann = $('f-zeit').value;
+      cur = 'was'; sync(); paint();
+    };
+    wzRefresh = () => { if (!order().includes(cur)) cur = 'was'; paint(); };
+    wz.addEventListener('click', e => {
+      const b = e.target.closest('.wz-o'); if (!b) return;
+      const k = b.closest('.wz-step').dataset.s, v = b.dataset.v;
+      if (k === 'was') { const i = pick.was.indexOf(v); if (i < 0) pick.was.push(v); else pick.was.splice(i, 1); compose(); }
+      else {
+        pick[k] = v;
+        if (k === 'bezirk') $('f-bezirk').value = v;
+        if (k === 'wann') $('f-zeit').value = v;
+        if (k === 'groesse') compose();
+      }
+      idem = '';
+      sync(); paint();
+      if (k !== 'was') setTimeout(() => { if (cur === k) step(1); }, still.matches ? 0 : 220);   // one tap answers a single-choice question
+    });
+    nextB.addEventListener('click', () => step(1));
+    backB.addEventListener('click', () => step(-1));
+    form.addEventListener('reset', () => setTimeout(init, 0));
+    form.classList.add('is-wiz'); wz.hidden = false; nav.hidden = false;
+    init();
+  }
 
   form.addEventListener('submit', e => {
     if (!ENDPOINT && !DEMO && !form.dataset.mailto) return;

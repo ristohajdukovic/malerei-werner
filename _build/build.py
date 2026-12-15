@@ -292,6 +292,27 @@ def marquee():
 
 TIMING = ['So bald wie möglich', 'In den nächsten 4 Wochen', 'In 1 bis 3 Monaten', 'Noch offen']
 
+WZ_WAS = [('ausmalen', 'Wohnung ausmalen'), ('altbau', 'Altbau mit Stuck'), ('lackieren', 'Türen und Fenster lackieren'), ('tapezieren', 'Tapezieren'), ('stiegenhaus', 'Stiegenhaus')]
+WZ_SIZE = ['Bis 40\u00a0m²', '40 bis 70\u00a0m²', '70 bis 100\u00a0m²', 'Über 100\u00a0m²', 'Weiß ich nicht']
+
+def wizard(district=None):
+    """Step-by-step enquiry: one question per screen, taps only, contact last. Taps fill the same fields as the plain form
+    (f-bezirk, f-zeit, f-text), so validation, preview and delivery are unchanged. Hidden until the script enables it."""
+    def opts(items, cls='', multi=False):
+        return f'<div class="wz-opts {cls}"' + (' data-multi="1"' if multi else '') + '>' + ''.join(f'<button type="button" class="wz-o" data-v="{E(v)}" aria-pressed="false">{lab}</button>' for v, lab in items) + '</div>'
+    was = [(lab, E(lab)) for k, lab in WZ_WAS if G.svc(k)] + [('Etwas anderes', 'Etwas anderes')]
+    size = [(x, E(x)) for x in WZ_SIZE]
+    bez = [(BY[nr]['plz'], f'<b>{BY[nr]["plz"]}</b><small>{E(BY[nr]["name"])}</small>') for nr in ORDER]
+    when = [(t, E(t)) for t in TIMING]
+    def step(sid, q, hint, body):
+        return f'<fieldset class="wz-step" data-s="{sid}" hidden><legend tabindex="-1">{q}</legend><p class="wz-hint">{hint}</p>{body}</fieldset>'
+    return ('<div class="wz" id="wz" hidden><div class="wz-top"><p class="wz-count" id="wz-count" aria-live="polite"></p><div class="wz-bar" aria-hidden="true"><i id="wz-fill"></i></div></div>'
+            + step('was', 'Was soll gestrichen werden?', 'Mehrere Antworten sind möglich.', opts(was, '', True))
+            + step('groesse', 'Wie groß ist die Wohnung?', 'Ungefähr reicht.', opts(size))
+            + step('bezirk', 'In welchem Bezirk?', 'Nur der Bezirk, keine Adresse.', opts(bez, 'cols'))
+            + step('wann', 'Wann soll es losgehen?', 'Das ist ein Wunsch, keine Zusage.', opts(when))
+            + '</div>')
+
 def cta(district=None, ref=None):
     """The one enquiry form shared by every page. district preselects the Bezirk, ref passes a neutral project reference only."""
     opts = ''.join('<option value="%s"%s>%s %s</option>' % (BY[nr]['plz'], ' selected' if district and nr == district['nr'] else '', BY[nr]['plz'], E(BY[nr]['name'])) for nr in ORDER)
@@ -338,13 +359,16 @@ def cta(district=None, ref=None):
 </div>
 <p class="noest" id="noest">Sie können auch ohne Rechner direkt anfragen.</p>
 {refhtml}
+{wizard(district)}
+<div class="cstep"><h3 class="wz-q" tabindex="-1">Wie erreichen wir Sie?</h3><p class="wz-hint wz-q2">Name und Telefonnummer oder E-Mail-Adresse.</p>
 <div class="row2"><label for="f-name">Name<input id="f-name" name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name"></label>
 <label for="f-kontakt">Telefon oder E-Mail<input id="f-kontakt" name="kontakt" autocomplete="off" inputmode="email" maxlength="120" required aria-describedby="e-kontakt"></label></div>
-<p class="field-err" id="e-name" role="alert"></p><p class="field-err" id="e-kontakt" role="alert"></p>
-<div class="row2"><label for="f-bezirk">Bezirk (optional)<select id="f-bezirk" name="bezirk"><option value="">Bitte wählen</option>{opts}</select></label>
+<p class="field-err" id="e-name" role="alert"></p><p class="field-err" id="e-kontakt" role="alert"></p></div>
+<div class="classic"><div class="row2"><label for="f-bezirk">Bezirk (optional)<select id="f-bezirk" name="bezirk"><option value="">Bitte wählen</option>{opts}</select></label>
 <label for="f-zeit">Wann? (optional)<select id="f-zeit" name="zeit"><option value="">Noch offen</option>{timing}</select></label></div>
-<label for="f-text">Was soll gemacht werden?<textarea id="f-text" name="text" maxlength="2000" placeholder="z. B. 2-Zimmer-Altbau, Wände und Decken weiß, Einzug Anfang März"></textarea></label>
-{hidden}<button class="btn" type="submit" id="f-submit">{submit}</button>
+<label for="f-text">Was soll gemacht werden?<textarea id="f-text" name="text" maxlength="2000" placeholder="z. B. 2-Zimmer-Altbau, Wände und Decken weiß, Einzug Anfang März"></textarea></label></div>
+{hidden}<p class="small wz-priv">Ihre Angaben werden nur für diese Anfrage verwendet. <a href="impressum.html#datenschutz">Datenschutz</a></p><button class="btn" type="submit" id="f-submit">{submit}</button>
+<div class="wz-nav" id="wz-nav" hidden><button type="button" class="linkbtn wz-back" id="wz-back">Zurück</button><button type="button" class="btn ghost wz-next" id="wz-next">Überspringen</button></div>
 <p id="status" role="status" aria-live="polite"></p>{fallback}{nojs}
 </form>
 <section class="sent" id="danke" hidden tabindex="-1" aria-labelledby="danke-h"><h3 id="danke-h">Danke, Ihre Anfrage ist angekommen</h3><p id="danke-t"></p><a class="btn ghost" href="index.html">Zur Startseite</a></section>

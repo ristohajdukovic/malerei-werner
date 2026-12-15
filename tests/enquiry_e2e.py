@@ -54,6 +54,16 @@ B = 'http://127.0.0.1'
 SEQ = [0]
 GOOD = dict(name='Anna Beispiel', kontakt='0664 1234567', text='Zwei Zimmer, Wände und Decken weiß.')
 
+def setv(pg, sel, val):
+    """Set a field the step-by-step form keeps hidden (it is filled by taps there)."""
+    pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }", [sel, val])
+
+def to_contact(pg):
+    """The enquiry form asks one question per screen; skip ahead to the contact step."""
+    for _ in range(6):
+        if pg.locator('#f-name').is_visible() or not pg.locator('#wz-next').is_visible(): break
+        pg.click('#wz-next'); pg.wait_for_timeout(60)
+
 with sync_playwright() as p:
     br = p.chromium.launch()
     def page(port, path='production-draft/index.html', js=True, offline=False, w=390):
@@ -62,13 +72,15 @@ with sync_playwright() as p:
         pg.on('request', lambda r: (pg.ext.append(r.url) if not r.url.startswith((f'{B}:', 'data:')) else None, pg.posts.append(r) if r.method == 'POST' else None))
         pg.on('pageerror', lambda e: pg.errs.append(str(e)))
         pg.on('console', lambda m: pg.errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
-        pg.ctx = ctx; pg.goto(f'{B}:{port}/{path}'); return pg
+        pg.ctx = ctx; pg.goto(f'{B}:{port}/{path}')
+        if js: to_contact(pg)
+        return pg
     def fill(pg, d=None):
-        SEQ[0] += 1
+        SEQ[0] += 1; to_contact(pg)
         d = {**GOOD, 'text': GOOD['text'] + f' (Test {SEQ[0]})', **(d or {})}      # content differs per test: identical content is deliberately treated as a duplicate
         pg.fill('#f-name', d['name']); pg.fill('#f-kontakt', d['kontakt'])
-        if d.get('bezirk'): pg.select_option('#f-bezirk', d['bezirk'])
-        if d.get('text') is not None: pg.fill('#f-text', d['text'])
+        if d.get('bezirk'): setv(pg, '#f-bezirk', d['bezirk'])
+        if d.get('text') is not None: setv(pg, '#f-text', d['text'])
     def sent(pg, timeout=9000):
         pg.wait_for_selector('#danke:not([hidden])', timeout=timeout)
     def last(cap): return cap.messages[-1].get_content() if cap.messages else ''
@@ -93,7 +105,7 @@ with sync_playwright() as p:
     check(len(cap.messages) == 1 and cap.messages[0]['Reply-To'] == 'bernd@example.org' and 'Beschreibung' not in last(cap), 'email-only: Reply-To set, optional fields omitted'); pg.ctx.close()
 
     # 3 missing details are blocked in the browser, inputs preserved, nothing posted
-    cap.messages.clear(); pg = page(8771); pg.fill('#f-kontakt', 'kein kontakt'); pg.fill('#f-text', 'Mein Text bleibt'); pg.click('#f-submit'); pg.wait_for_timeout(300)
+    cap.messages.clear(); pg = page(8771); pg.fill('#f-kontakt', 'kein kontakt'); setv(pg, '#f-text', 'Mein Text bleibt'); pg.click('#f-submit'); pg.wait_for_timeout(300)
     check(len(pg.posts) == 0 and 'Namen' in pg.inner_text('#e-name') and 'Telefonnummer' in pg.inner_text('#e-kontakt'), 'missing name and bad contact stop at the client with German messages')
     check(pg.input_value('#f-text') == 'Mein Text bleibt' and pg.input_value('#f-kontakt') == 'kein kontakt', 'inputs preserved')
     check(pg.get_attribute('#f-name', 'aria-invalid') == 'true', 'aria-invalid set'); pg.ctx.close()
@@ -201,7 +213,7 @@ with sync_playwright() as p:
         check(len(pg.posts) == 0 and 'Es wurde nichts versendet' in pg.inner_text('#vorschau'), f'{site}: preview only, nothing posted'); pg.ctx.close()
     pg = page(8771, 'demo/index.html?beispiel=preise#preise'); pg.wait_for_timeout(300)
     check(pg.locator('#r-ok').is_visible(), 'example path still works')
-    pg.goto(f'{B}:8771/demo/index.html?beispiel=preise#kontakt'); pg.wait_for_timeout(300); pg.fill('#f-name', 'Beispiel'); pg.fill('#f-kontakt', '0664 1234567'); pg.click('#f-submit'); pg.wait_for_selector('#vorschau:not([hidden])')
+    pg.goto(f'{B}:8771/demo/index.html?beispiel=preise#kontakt'); pg.wait_for_timeout(300); to_contact(pg); pg.fill('#f-name', 'Beispiel'); pg.fill('#f-kontakt', '0664 1234567'); pg.click('#f-submit'); pg.wait_for_selector('#vorschau:not([hidden])')
     txt = pg.inner_text('#pv-list'); check('€' not in txt and 'Angaben aus dem Rechner' in txt and 'nicht mitgeschickt' in pg.inner_text('#vorschau'), 'demo preview matches what the server sends: inputs, no amounts'); pg.ctx.close()
 
     # 15 contact rules identical in browser and server

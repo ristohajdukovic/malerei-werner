@@ -8,6 +8,16 @@ def check(c, msg):
     if c: passes += 1
     else: fails.append(msg); print('FAIL', msg)
 
+def setv(pg, sel, val):
+    """Set a field the step-by-step form keeps hidden (it is filled by taps there)."""
+    pg.evaluate("([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }", [sel, val])
+
+def to_contact(pg):
+    """The enquiry form asks one question per screen; skip ahead to the contact step."""
+    for _ in range(6):
+        if pg.locator('#f-name').is_visible() or not pg.locator('#wz-next').is_visible(): break
+        pg.click('#wz-next'); pg.wait_for_timeout(60)
+
 def eurs(t):  # "2.000 € – 3.240 €" -> [2000, 3240]
     return [int(x.replace('.', '')) for x in re.findall(r'([\d.]+) €', t)]
 
@@ -27,7 +37,7 @@ with sync_playwright() as p:
     # 1 fresh visit straight to contact: nothing attached, nothing stored
     ctx, pg = new(); pg.goto(U('demo') + '#kontakt'); pg.wait_for_timeout(500)
     check(pg.locator('#est').is_hidden(), 'fresh contact visit shows no attached estimate')
-    check(pg.locator('#noest').is_visible(), 'direct enquiry hint visible')
+    check(pg.locator('#wz').is_visible() and pg.locator('#est').is_hidden(), 'step-by-step enquiry shown without an estimate')
     check(not any(k.startswith('werner-attach') for k in sess(pg)), 'no attachment stored on a fresh visit')
     check(pg.locator('#r-price').inner_text() == '', 'no price on first load')
     check(pg.locator('#c-area').input_value() == '', 'area empty on first load')
@@ -105,12 +115,12 @@ with sync_playwright() as p:
     pg.click('#c-reset'); pg.wait_for_timeout(150)
     check(pg.locator('#c-area').input_value() == '' and pg.locator('#r-ok').is_hidden(), 'reset clears')
     # 11 enquiry without any estimate + demo preview, no network, nothing "sent"
-    pg.goto(U('demo') + '#kontakt'); pg.wait_for_timeout(300)
+    pg.goto(U('demo') + '#kontakt'); pg.wait_for_timeout(300); to_contact(pg)
     pg.click('#f-submit'); pg.wait_for_timeout(100)
     check(pg.locator('#e-name').inner_text() != '' and pg.locator('#e-kontakt').inner_text() != '', 'validation messages')
     pg.fill('#f-name', 'Test Person'); pg.fill('#f-kontakt', 'nonsense'); pg.click('#f-submit')
     check(pg.locator('#e-kontakt').inner_text() != '', 'bad contact rejected')
-    pg.fill('#f-kontakt', 'test@example.at'); pg.select_option('#f-zeit', 'In 1 bis 3 Monaten'); pg.fill('#f-text', 'Zwei Zimmer')
+    pg.fill('#f-kontakt', 'test@example.at'); setv(pg, '#f-zeit', 'In 1 bis 3 Monaten'); setv(pg, '#f-text', 'Zwei Zimmer')
     pg.click('#f-submit'); pg.wait_for_timeout(300)
     pv = pg.locator('#vorschau')
     check(pv.is_visible() and 'Vorschau · Es wurde nichts versendet.' in pv.inner_text(), 'preview shown with the not-sent line')
@@ -146,7 +156,7 @@ with sync_playwright() as p:
     check(pg.locator('#r-ok').is_visible() and '€' not in txt and 'Arbeitstag' not in txt, 'details-only result shows scope without amounts')
     pg.click('#r-send'); pg.wait_for_timeout(600)
     check('€' not in pg.locator('#est').inner_text(), 'attached details have no amounts')
-    pg.fill('#f-name', 'A'); pg.fill('#f-kontakt', '+43 664 1234567'); pg.click('#f-submit'); pg.wait_for_timeout(200)
+    to_contact(pg); pg.fill('#f-name', 'A'); pg.fill('#f-kontakt', '+43 664 1234567'); pg.click('#f-submit'); pg.wait_for_timeout(200)
     check('€' not in pg.locator('#vorschau').inner_text() and 'Streichfläche' in pg.locator('#vorschau').inner_text(), 'details-only preview has scope, no amounts')
     check('Angaben aus dem Rechner' in pg.locator('#vorschau').inner_text(), 'preview names the attachment')
     ctx.close()
@@ -156,7 +166,7 @@ with sync_playwright() as p:
     check(pg.locator('.ex-bar').is_visible() and '71' in pg.locator('#est-d').inner_text(), 'example banner and 71 m² attached in memory')
     check(pg.locator('#f-bezirk').input_value() == '1160', 'example district 1160')
     check(not sess(pg), f'example writes nothing to storage: {sess(pg)}')
-    pg.click('#f-submit'); pg.wait_for_timeout(300)
+    to_contact(pg); pg.click('#f-submit'); pg.wait_for_timeout(300)
     pv = pg.locator('#vorschau').inner_text()
     check('71 m²' in pv and 'Ottakring' in pv and 'Vorschau · Es wurde nichts versendet.' in pv, 'example preview shows hypothetical 71 m² Ottakring enquiry')
     pg.goto(U('demo')); pg.wait_for_timeout(300)

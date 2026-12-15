@@ -360,3 +360,39 @@ svg[hidden]{display:none}
 .sizes{table-layout:auto}.sizes th[scope=row]{width:auto;white-space:nowrap;padding-right:10px}.sizes td{white-space:normal}
 
 .pp svg.sc{border-radius:14px;box-shadow:0 0 0 1px var(--line)}.pp text.sc-t{fill:#3a352d;font:700 12px "Figtree",sans-serif}.illus{margin:10px 0 0;color:var(--mut)}
+
+/* step-by-step enquiry: one question per screen, taps only, contact last */
+.wz{display:none}.is-wiz .wz{display:block}
+.wz-top{display:grid;gap:8px;margin-bottom:16px}.wz-count{margin:0;font:700 14px/1.2 "Figtree",sans-serif;color:var(--mut);letter-spacing:.02em}
+.wz-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.wz-bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .35s ease}
+.wz-step{border:0;margin:0;padding:0;min-width:0}.wz-step[hidden]{display:none}
+.wz-step:not([hidden]),.is-wiz[data-step=kontakt] .cstep{animation:wzin .3s ease}
+@keyframes wzin{from{opacity:0;transform:translateX(16px)}}
+.wz-step legend,.wz-q{font:800 clamp(24px,6vw,30px)/1.12 "Figtree",sans-serif;padding:0;margin:0 0 6px;outline:0;float:none;width:100%}
+.wz-hint{margin:0 0 16px;color:var(--mut);font-size:16px}
+.wz-opts{display:grid;gap:10px}
+.wz-opts.cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wz-o{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:12px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:700 18px/1.25 "Figtree",sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s,transform .1s}
+.wz-o::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);background:transparent}
+.wz-o:active{transform:scale(.985)}
+.wz-o[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg));box-shadow:0 0 0 1px var(--acc) inset}
+.wz-o[aria-pressed=true]::before{border-color:var(--acc);background-color:var(--acc)}
+.wz-o{position:relative}.wz-o[aria-pressed=true]::after{content:"";position:absolute;left:28px;top:50%;width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translate(-50%,-62%) rotate(45deg)}
+.wz-opts.cols .wz-o::after{display:none}
+.wz-opts[data-multi] .wz-o::before{border-radius:7px}
+.wz-opts.cols .wz-o{flex-direction:column;justify-content:center;gap:2px;min-height:62px;padding:8px 6px;text-align:center;font-size:18px}
+.wz-opts.cols .wz-o::before{display:none}.wz-opts.cols .wz-o small{font:500 12px/1.2 "Figtree",sans-serif;color:var(--mut);hyphens:auto;overflow-wrap:anywhere}
+.wz-opts.cols .wz-o[aria-pressed=true] small{color:var(--ink)}
+.wz-nav{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px}.wz-nav[hidden]{display:none}
+.wz-nav .btn{min-width:150px}.wz-back{margin-right:auto}.wz-back[hidden]{display:none}
+.wz-back::before{content:"← "}
+.cstep .wz-q,.cstep .wz-q2,.wz-priv{display:none}
+.is-wiz .cstep .wz-q,.is-wiz .cstep .wz-q2{display:block}
+.is-wiz:not([data-step=kontakt]) :is(.cstep,#f-submit,.wz-priv){display:none}
+.is-wiz[data-step=kontakt] .wz-priv{display:block;margin:0}
+.is-wiz[data-step=kontakt] #f-submit{width:100%;min-height:56px;font-size:18px}
+.is-wiz[data-step=kontakt] .wz-next{display:none}
+.is-wiz .classic{display:none}
+.is-wiz .noest{display:none}
+@media(min-width:720px){.wz-opts:not(.cols){grid-template-columns:repeat(2,minmax(0,1fr))}.wz-opts.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.wz-step:not([hidden]),.is-wiz[data-step=kontakt] .cstep{animation:none}.wz-bar i,.wz-o{transition:none}}

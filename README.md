@@ -21,6 +21,7 @@ Customer-facing text is Austrian German. This is a **demo build**: nothing is se
     python3 tests/server_test.py
     python3 tests/enquiry_e2e.py
     python3 tests/facts_test.py
+    python3 tests/form_wizard.py
 
 ## Rules that stay in force
 - No deployment, live messages, analytics or account changes without explicit sign-off (`Werner-Claude-Code.md`, prompts 07 and 08 are not started).
