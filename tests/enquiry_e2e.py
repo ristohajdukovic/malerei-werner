@@ -173,8 +173,21 @@ with sync_playwright() as p:
     check('Wohnfläche 71 m²' in last(pc) and '€' not in last(pc) and 'Preisrechner' not in last(pc), 'priced build: message carries inputs without any amount'); pg.ctx.close()
     pc.messages.clear(); pg = page(8773, 'production-draft/index.html#preise'); pg.wait_for_timeout(300); pg.fill('#c-area', '71'); pg.click('#r-send'); pg.wait_for_timeout(300)
     pg.fill('#c-area', '60'); pg.wait_for_timeout(300)
-    check(pg.locator('#est').is_hidden(), 'editing the calculator removes the attached estimate'); fill(pg); pg.wait_for_timeout(3300); pg.click('#f-submit'); sent(pg)
-    check('Rechner' not in last(pc), 'stale quote is not sent'); pg.ctx.close()
+    check(pg.locator('#est').is_visible() and '60' in pg.inner_text('#est-d') and '71' not in pg.inner_text('#est-d'), 'editing the calculator replaces the attached inputs with the new ones'); fill(pg); pg.wait_for_timeout(3300); pg.click('#f-submit'); sent(pg)
+    check('Wohnfläche 60 m²' in last(pc) and '71' not in last(pc), 'stale quote is not sent: only the current inputs'); pg.ctx.close()
+    # 14b the calculator result goes along by itself (no extra click), and the visitor can remove it
+    pc.messages.clear(); pg = page(8773, 'production-draft/index.html#preise'); pg.wait_for_timeout(300); pg.fill('#c-area', '66'); pg.wait_for_timeout(400)
+    check(pg.locator('#est').is_visible() and pg.locator('#r-att').is_visible(), 'filled calculator is attached without clicking anything')
+    fill(pg); pg.wait_for_timeout(3300); pg.click('#f-submit'); sent(pg)
+    check('Wohnfläche 66 m²' in last(pc) and '€' not in last(pc), 'enquiry carries the calculator inputs automatically, no amounts'); pg.ctx.close()
+    pc.messages.clear(); pg = page(8773, 'production-draft/index.html#preise'); pg.wait_for_timeout(300); pg.fill('#c-area', '66'); pg.wait_for_timeout(300)
+    pg.click('#est-rm'); pg.wait_for_timeout(200)
+    check(pg.locator('#est').is_hidden() and pg.locator('#r-att').is_hidden(), 'visitor can remove the attachment in the form')
+    pg.reload(); pg.wait_for_timeout(400); check(pg.locator('#est').is_hidden(), 'a removal holds for the same inputs after reload')
+    fill(pg); pg.wait_for_timeout(3300); pg.click('#f-submit'); sent(pg)
+    check('Rechner' not in last(pc) and 'Wohnfläche' not in last(pc), 'removed attachment is not sent'); pg.ctx.close()
+    pg = page(8773, 'production-draft/index.html#preise'); pg.wait_for_timeout(300); pg.fill('#c-area', '66'); pg.wait_for_timeout(300); pg.click('#est-rm'); pg.fill('#c-area', '67'); pg.wait_for_timeout(300)
+    check(pg.locator('#est').is_visible(), 'changing the inputs after a removal attaches the new result again'); pg.ctx.close()
 
     # 10 WhatsApp: hidden unless configured; click-only link with a generic greeting
     pg = page(8771); check(pg.locator('.wa').count() == 0 and 'wa.me' not in pg.content(), 'WhatsApp hidden when not configured'); pg.ctx.close()

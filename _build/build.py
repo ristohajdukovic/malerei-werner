@@ -352,7 +352,7 @@ def cta(district=None, ref=None):
 <div class="enq">
 <form id="anfrage" novalidate{action}{mailto}>
 <div class="est" id="est" hidden>
-<p class="est-h"><span>Aus dem Rechner angehängt</span><button type="button" class="est-rm" id="est-rm">Entfernen</button></p>
+<p class="est-h"><span>Aus dem Rechner · wird mitgeschickt</span><button type="button" class="est-rm" id="est-rm">Entfernen</button></p>
 <p class="est-p" id="est-p"></p>
 <p class="est-d" id="est-d"></p>
 {nopr}<a class="est-edit" href="index.html#preise">Im Rechner ändern</a>

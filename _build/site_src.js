@@ -60,7 +60,7 @@ const EXAMPLES = {
   preise: { area: '71', h: '3.2', col: 'w', cond: '1', furn: '0', ceil: true },
   details: { area: '71', h: '3.2', col: 'w', cond: '1', furn: '0', ceil: true }
 };
-const KS = 'werner-calc-v2:' + SITE, KA = 'werner-attach-v2:' + SITE;
+const KS = 'werner-calc-v2:' + SITE, KA = 'werner-attach-v2:' + SITE, KD = 'werner-decline-v2:' + SITE;
 let st = C.clean(EXAMPLE ? EXAMPLES[EXAMPLE] : store.get(KS));
 let attached = false;
 {
@@ -71,6 +71,10 @@ let attached = false;
 }
 const result = () => C.compute(st);
 const detach = () => { attached = false; store.del(KA); };
+/* A finished calculation goes along with the enquiry by itself (inputs only, never amounts). The visitor sees it in the form and can remove it;
+   a removal holds for exactly those inputs and ends as soon as the inputs change. */
+const declined = () => { const r = store.get(KD); return !!(r && r.fp === C.fingerprint(st)); };
+const decline = () => { const fp = C.fingerprint(st); detach(); if (fp) store.set(KD, { fp }); };
 const attach = () => { const fp = C.fingerprint(st); if (!fp) return false; attached = true; store.set(KA, { fp }); return true; };
 const summary = res => C.summarize(res, PRICED);
 
@@ -250,7 +254,7 @@ if (form) {
   });
   $('f-mail')?.addEventListener('click', () => { if (validate()) openMail(); });
   $('pv-back')?.addEventListener('click', () => { $('vorschau').hidden = true; form.hidden = false; $('f-name').focus(); });
-  $('est-rm')?.addEventListener('click', () => { detach(); renderForm(); renderCalc(); });
+  $('est-rm')?.addEventListener('click', () => { decline(); renderForm(); renderCalc(); });
   for (const id of ['f-name', 'f-kontakt']) $(id).addEventListener('input', () => { $(id).removeAttribute('aria-invalid'); $('e-' + (id === 'f-name' ? 'name' : 'kontakt')).textContent = ''; });
 }
 
@@ -328,6 +332,7 @@ if (root) {
     // an attachment only stays valid for exactly the inputs it was made from
     const fp = C.fingerprint(st), rec = store.get(KA);
     if (attached && !(rec && rec.fp === fp)) detach();
+    if (!attached && !declined()) attach();                // goes along with the enquiry unless the visitor removed it for these inputs
     ok.hidden = false;
     $('r-area').textContent = C.m2(res.area);
     if (PRICED) {
@@ -342,7 +347,7 @@ if (root) {
       $('r-sum').innerHTML = summary(res).text.split('\n').slice(1).map(l => `<li>${esc(l)}</li>`).join('');
       live.textContent = `Streichfläche ca. ${C.m2(res.area)}`;
     }
-    $('r-send').hidden = attached; $('r-att').hidden = !attached;
+    $('r-send').hidden = false; $('r-att').hidden = !attached;
     mini.hidden = false; $('mini-t').textContent = PRICED ? `${C.eur(res.range[0])} – ${C.eur(res.range[1])}` : `ca. ${C.m2(res.area)} Streichfläche`;
     renderForm();
   };
@@ -363,10 +368,10 @@ if (root) {
     }
     if (b.classList.contains('del')) { st.rooms.splice(+b.closest('.room-row').dataset.i, 1); drawRooms(); update(); return; }
     if (b.id === 'ex-take') { st = { ...st, mode: 'flat', area: '55' }; paintInputs(); update(); $('c-area').focus({ preventScroll: true }); return; }
-    if (b.id === 'c-reset') { st = C.clean(null); detach(); drawRooms(); paintInputs(); update(); return; }
-    if (b.id === 'r-rm') { detach(); renderCalc(); return; }
+    if (b.id === 'c-reset') { st = C.clean(null); detach(); store.del(KD); drawRooms(); paintInputs(); update(); return; }
+    if (b.id === 'r-rm') { decline(); renderCalc(); return; }
     if (b.id === 'r-send') {
-      if (!attach()) return;
+      store.del(KD); if (!attached && !attach()) return;
       renderCalc();
       const k = $('kontakt'); if (k) { k.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => $('f-name')?.focus({ preventScroll: true }), 500); }
     }

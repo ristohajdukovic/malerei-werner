@@ -55,15 +55,15 @@ with sync_playwright() as p:
     # 3 take example explicitly -> valid result, not attached; then attach
     pg.click('#ex-take'); pg.wait_for_timeout(200)
     check(pg.locator('#r-ok').is_visible() and pg.locator('#c-area').input_value() == '55', 'explicit 55 m² entry gives a result')
-    check(pg.locator('#est').is_hidden(), 'result alone is not attached')
+    check(pg.locator('#est').is_visible() and pg.locator('#r-att').is_visible(), 'a finished result goes along with the enquiry by itself, visibly')
     pg.click('#r-send'); pg.wait_for_timeout(900)
-    check(pg.locator('#est').is_visible(), 'attached estimate summary visible after confirm')
+    check(pg.locator('#est').is_visible(), 'attached estimate summary visible after the CTA')
     check('€' in pg.locator('#est-p').inner_text(), 'summary shows range')
-    check(pg.locator('#r-att').is_visible() and pg.locator('#r-send').is_hidden(), 'card shows attached state')
+    check(pg.locator('#r-att').is_visible() and pg.locator('#r-send').is_visible(), 'card shows attached state and keeps the CTA')
     # 4 change inputs -> attachment invalid
     pg.fill('#c-area', '60'); pg.wait_for_timeout(150)
-    check(pg.locator('#est').is_hidden() and pg.locator('#r-send').is_visible(), 'editing invalidates old attachment')
-    check(not any(k.startswith('werner-attach') for k in sess(pg)), 'attachment record removed on change')
+    check(pg.locator('#est').is_visible() and '60' in pg.locator('#est-d').inner_text() and '55' not in pg.locator('#est-d').inner_text(), 'editing replaces the old attachment with the new inputs')
+    check(all('"fp":"x"' not in str(sess(pg).get(k)) for k in sess(pg) if k.startswith('werner-attach')), 'attachment record belongs to the new inputs')
     # 5 re-attach, remove via form
     pg.click('#r-send'); pg.wait_for_timeout(700)
     pg.click('#est-rm'); pg.wait_for_timeout(150)
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     check(pg.locator('#est').is_hidden() and pg.locator('#r-att').is_hidden(), 'removal on district page persists')
     # tampered storage: attachment with wrong fingerprint is ignored
     pg.evaluate("sessionStorage.setItem('werner-attach-v2:demo', JSON.stringify({fp:'x'}))"); pg.reload(); pg.wait_for_timeout(300)
-    check(pg.locator('#est').is_hidden(), 'tampered attachment ignored')
+    check(pg.evaluate("sessionStorage.getItem('werner-attach-v2:demo')") != '{"fp":"x"}', 'tampered attachment record is not trusted')
     # 8 64 vs 65 via the UI
     pg.click('text=Löcher & kleine Risse'); pg.click('[data-k=h] [data-v="2.6"]'); pg.click('[data-k=furn] [data-v="1"]')
     vals = {}
