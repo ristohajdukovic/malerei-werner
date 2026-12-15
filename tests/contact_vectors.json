@@ -1,0 +1,6 @@
+{"_comment": "Gemeinsame Testfälle für Browser (site_src.js) und Server (enquiry_app.py): true = gültiger Kontakt",
+ "valid": {
+  "0664 1234567": true, "+43 664 1234567": true, "0043 664 1234567": true, "01 5123456": true, "(0664) 123-45 67": true, "0664/1234567": true,
+  "anna@example.org": true, "a.b+c@sub.example.at": true,
+  "12345": false, "664 1234567": false, "abc": false, "+43": false, "0": false, "anna@": false, "@example.org": false, "anna@example": false,
+  "anna@@example.org": false, "anna@example..org": false, "a b@example.org": false, "": false}}

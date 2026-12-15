@@ -1,0 +1,5 @@
+{
+  "_comment": "LAYOUT TEST ONLY.",
+  "disclosure": "Ich habe die Website für Malerei der Werner gestaltet. Im Gegenzug hat der Betrieb unsere Wohnung ausgemalt.",
+  "statements": [{ "project": "fixture-wohnung", "status": "approved", "text": "TESTTEXT: Hier stünde ein Bericht, den die Person nach dem Auftrag selbst geschrieben hat.", "author": "TESTNAME", "date": "TESTDATUM" }]
+}

@@ -1,0 +1,10 @@
+{
+  "_comment": "'So läuft's ab'. Labels are candidates; production shows the section only when approved is true. No free-visit or turnaround promises.",
+  "approved": false,
+  "steps": [
+    { "label": "Anfragen", "text": "Sie beschreiben kurz, was gestrichen werden soll." },
+    { "label": "Vor Ort besprechen", "text": "Der Werner sieht sich die Räume an und bespricht Ihre Wünsche." },
+    { "label": "Angebot erhalten", "text": "Sie bekommen das Angebot schriftlich." },
+    { "label": "Ausmalen und übergeben", "text": "Gestrichen wird nach Absprache, danach folgt die Übergabe." }
+  ]
+}

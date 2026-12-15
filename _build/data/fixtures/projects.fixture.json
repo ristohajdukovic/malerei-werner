@@ -1,0 +1,17 @@
+{
+  "_comment": "LAYOUT TEST ONLY. Placeholder drawings labelled TESTBILD – not photographs, not a real job.",
+  "projects": [{
+    "id": "fixture-wohnung", "slug": "projekt-wohnung-ottakring", "status": "approved",
+    "title": "Wohnung ausmalen in Ottakring (Testlayout)", "date": "TESTDATUM",
+    "consent": { "photos": true, "text": true, "approved_by_both": true },
+    "story": ["TESTTEXT: Ausgangslage – hier stünde ein geprüfter Absatz zum Zustand vor Beginn.", "TESTTEXT: Arbeiten – hier stünden die mit dem Betrieb bestätigten Schritte."],
+    "pairs": [
+      { "room": "TESTBILD Wohnzimmer, gleiche Ansicht", "before": { "src": "assets/projects/fx-v1.svg", "w": 1600, "h": 1200, "alt": "Platzhalter-Testbild: Wohnzimmer vorher", "label": "Vorher" }, "after": { "src": "assets/projects/fx-n1.svg", "w": 1600, "h": 1200, "alt": "Platzhalter-Testbild: Wohnzimmer nachher", "label": "Nachher" } },
+      { "room": "TESTBILD Zimmer 2", "before": { "src": "assets/projects/fx-v2.svg", "w": 1600, "h": 1200, "alt": "Platzhalter-Testbild: Zimmer vorher", "label": "Vorher" }, "after": { "src": "assets/projects/fx-n2.svg", "w": 1600, "h": 1200, "alt": "Platzhalter-Testbild: Zimmer nachher", "label": "Nachher" } }
+    ],
+    "details": [
+      { "src": "assets/projects/fx-d1.svg", "w": 1600, "h": 1200, "alt": "Platzhalter-Testbild: Detail Kante", "caption": "TESTBILD · Detail 1" },
+      { "src": "assets/projects/fx-d2.svg", "w": 1600, "h": 1200, "alt": "Platzhalter-Testbild: Detail Abdeckung", "caption": "TESTBILD · Detail 2" }
+    ]
+  }]
+}

@@ -1,0 +1,10 @@
+# rebuilt by `python3 _build/build.py --target all`
+dist/
+# test output
+tests/out/
+__pycache__/
+*.pyc
+node_modules/
+# local settings and secrets never go in the repo
+.env
+*.local

@@ -1,0 +1,23 @@
+{
+  "_comment": "Alle Entscheidungen des Betriebs an EINER Stelle. null/false = NICHT bestätigt. Die Produktion verweigert den Bau, bis die Pflichtangaben bestätigt sind. Quelle der Fragen: docs/werner-freigabe.md.",
+  "identity_confirmed": false,
+  "domain": null,
+  "phone": null,
+  "phone_show": null,
+  "email": null,
+  "hours": null,
+  "customers_visit": null,
+  "site_visit": null,
+  "services_approved": null,
+  "districts_approved": null,
+  "claims_approved": [],
+  "claims_reviewed": false,
+  "rates_approved": false,
+  "pricing_visible": false,
+  "vat_note": null,
+  "min_job": null,
+  "form_endpoint": null,
+  "whatsapp": null,
+  "whatsapp_photos": false,
+  "short_url": null
+}

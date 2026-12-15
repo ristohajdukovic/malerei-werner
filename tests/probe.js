@@ -1,0 +1,11 @@
+const C = require('../_build/calc_core.js'), orig = require('./orig_calc.js');
+const base = { mode:'flat', area:'55', h:'3.2', col:'w', cond:'1', furn:'0', ceil:true, wp:false, ex:{} };
+const show = (lbl, s) => { const o = orig(s), n = C.compute(s); console.log(lbl.padEnd(34), 'orig', o.lo, '-', o.hi, '| area', o.area.toFixed(1), '||', n.ok ? `new ${n.range[0]} - ${n.range[1]} | area ${n.area.toFixed(1)}` : 'new invalid'); };
+show('default 55 m2 Altbau 3.2', base);
+const r64 = { ...base, h:'2.6', cond:'1', furn:'1', area:'64' };
+show('64 m2 2.6 white, small holes, furn', r64);
+show('65 m2 same', { ...r64, area:'65' });
+show('71 m2 3.2 walls+ceil', { ...base, area:'71' });
+show('30 m2 small', { ...base, area:'30' });
+show('120 painted ~ 33 m2', { ...base, area:'33.1' });
+show('500 m2', { ...base, area:'500' });

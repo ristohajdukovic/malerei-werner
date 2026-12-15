@@ -1,0 +1,23 @@
+{
+  "_comment": "status: planned (idea only, demo shows it as such) | draft | approved. Only status=approved AND consent.photos AND consent.text AND approved_by_both reaches the public build.",
+  "projects": [
+    {
+      "id": "ottakring-wohnung",
+      "slug": "projekt-wohnung-ottakring",
+      "status": "planned",
+      "title": "Eine Wohnung in Ottakring",
+      "idea_label": "Projektidee · noch nicht ausgeführt",
+      "teaser": "Wie schützt man Möbel und Böden, wenn die Wohnung bewohnt ist? Hier möchten wir zeigen, wie aus den ersten Vorbereitungen das fertige Zimmer wird.",
+      "plan": [
+        { "key": "vorher", "label": "Vorher", "note": "Eine weite Ansicht von der Tür aus, bei Tageslicht und vor jeder Vorbereitung." },
+        { "key": "waehrend", "label": "Während der Arbeit", "note": "Böden und Möbel abdecken, spachteln, schleifen, saubere Kanten an Rahmen und Ecken." },
+        { "key": "nachher", "label": "Nachher", "note": "Dieselbe Ansicht nach dem Ausmalen, bei vergleichbarem Licht." }
+      ],
+      "consent": { "photos": false, "text": false, "approved_by_both": false },
+      "date": null,
+      "story": [],
+      "pairs": [],
+      "details": []
+    }
+  ]
+}
