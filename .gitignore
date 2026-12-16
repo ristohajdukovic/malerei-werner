@@ -8,3 +8,9 @@ node_modules/
 # local settings and secrets never go in the repo
 .env
 *.local
+site/
+
+# Interne Arbeitsunterlagen bleiben lokal und nicht im öffentlichen Repository
+Werner-Claude-Code.md
+docs/werner-*.md
+docs/beispiel-anfrage-mail.txt

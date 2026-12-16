@@ -40,6 +40,7 @@ C = dict(
     wko='https://firmen.wko.at/mst-ferdinand-werner-moore/wien/69d2a252-3f60-44f8-9cd7-af316cbc2feb',
     maps='https://www.google.com/maps/search/?api=1&query=Hasnerstra%C3%9Fe+96%2C+1160+Wien',
 )
+DEMO_HOSTING = 'GitHub Pages (GitHub, Inc., USA, Teil des Microsoft-Konzerns). GitHub speichert beim Aufruf die IP-Adresse der Besucher aus Sicherheitsgründen und kann Daten in die USA übermitteln. Näheres steht in der Datenschutzerklärung von GitHub (docs.github.com).'
 PLACEHOLDER = dict(domain='https://www.malerei-werner.at', phone='+43 664 000 00 00', phone_show='0664 000 00 00',
                    email='office@malerei-werner.at', hours='Mo–Fr 7:00–17:00')
 REQUIRED_FACTS = ['domain', 'phone', 'phone_show', 'email']
@@ -87,7 +88,7 @@ def set_target(name):
         raise SystemExit('facts.form_endpoint must be a path like /anfrage or an https URL')
     C['endpoint'] = ep
     C['uid'] = FACTS.get('uid') if contact else None
-    C['hosting'] = FACTS.get('hosting') if contact else None
+    C['hosting'] = FACTS.get('hosting') if contact else (DEMO_HOSTING if os.environ.get('WERNER_DEMO_URL') else None)
     C['visit'] = bool(FACTS.get('customers_visit')) and contact          # customers may come to the address: only then an address in the contact box and a directions link
     C['short'] = FACTS.get('short_url') if contact else None
     # WhatsApp only for photos, only when Werner confirmed a dedicated number AND wants photos that way
@@ -199,6 +200,9 @@ def head(title, desc, path, search, schema, og_title=None):
     og = f'<meta property="og:type" content="website"><meta property="og:locale" content="de_AT"><meta property="og:title" content="{E(og_title or title)}"><meta property="og:description" content="{E(desc)}">'
     if not B.noindex and C.get('domain'):
         og += f'<meta property="og:url" content="{u}"><meta property="og:image" content="{C["domain"]}/assets/og-image.jpg"><meta name="twitter:card" content="summary_large_image">'
+    base = os.environ.get('WERNER_DEMO_URL', '').rstrip('/')
+    if B.noindex and B.demo and base.startswith('https://'):
+        og += f'<meta property="og:url" content="{base}/{path}"><meta property="og:image" content="{base}/assets/og-image.jpg"><meta name="twitter:card" content="summary_large_image">'
     llm = '' if B.noindex else '<link rel="alternate" type="text/plain" href="llms.txt" title="LLM summary">'
     ld = f'<script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>' if schema else ''
     return f'''<!DOCTYPE html>
