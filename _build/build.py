@@ -193,6 +193,25 @@ def bar_html():
         return '<div class="demo-bar" role="note"><span>Prüfentwurf · Platzhalterdaten, nicht veröffentlichen</span></div>'
     return ''
 
+# The theme follows the sun at the visitor's own clock: light from sunrise to sunset (Vienna), dark otherwise.
+# A manual choice holds until the next sunrise or sunset. The same helpers (wDayAt, wNextFlip) are used by site.js.
+THEME_JS = (
+ "(function(d,w){d.classList.add('js');"
+ "var R=Math.PI/180,LAT=48.2085,LW=16.3721;"
+ "function sun(n){var J=n-LW/360,M=(357.5291+0.98560028*J)%360,C=1.9148*Math.sin(M*R)+0.02*Math.sin(2*M*R)+0.0003*Math.sin(3*M*R),"
+ "L=(M+C+180+102.9372)%360,T=2451545+J+0.0053*Math.sin(M*R)-0.0069*Math.sin(2*L*R),sd=Math.sin(L*R)*Math.sin(23.4397*R),cd=Math.cos(Math.asin(sd)),"
+ "cw=(Math.sin(-0.833*R)-Math.sin(LAT*R)*sd)/(Math.cos(LAT*R)*cd),h=Math.acos(Math.max(-1,Math.min(1,cw)))/R/360;"
+ "return[(T-h-2440587.5)*864e5,(T+h-2440587.5)*864e5]}"
+ "function edges(t){var n=Math.ceil(t/864e5+2440587.5-2451545+0.0008),e=[],i,s;for(i=-1;i<=2;i++){s=sun(n+i);e.push(s[0],s[1])}return e}"
+ "w.wDayAt=function(t){var e=edges(t),i;for(i=0;i<e.length;i+=2)if(t>=e[i]&&t<e[i+1])return true;return false};"
+ "w.wNextFlip=function(t){var e=edges(t),i,m=Infinity;for(i=0;i<e.length;i++)if(e[i]>t&&e[i]<m)m=e[i];return m};"
+ "var t=null,u=0;try{t=JSON.parse(localStorage.getItem('werner-theme'));u=+localStorage.getItem('werner-theme-until')||0}catch(e){}"
+ "if((t==='light'||t==='dark')&&u&&Date.now()>=u){t=null;try{localStorage.removeItem('werner-theme');localStorage.removeItem('werner-theme-until')}catch(e){}}"
+ "if(t==='light'||t==='dark'){d.dataset.wset='1'}else{t=w.wDayAt(Date.now())?'light':'dark'}"
+ "d.dataset.wtheme=t})(document.documentElement,window)"
+)
+
+
 def head(title, desc, path, search, schema, og_title=None):
     u = url(path)
     robots = '<meta name="robots" content="noindex,nofollow">' if B.noindex else '<meta name="robots" content="index,follow">'
@@ -209,7 +228,7 @@ def head(title, desc, path, search, schema, og_title=None):
 <html lang="de-AT">
 <head>
 <meta charset="utf-8">
-<script>(function(d){{d.classList.add('js');var t=null;try{{t=JSON.parse(localStorage.getItem('werner-theme'))}}catch(e){{}}if(t==='light'||t==='dark'){{d.dataset.wset='1'}}else{{var c=getComputedStyle(d).colorScheme||'';t=/\\bdark\\b/.test(c)&&!/\\blight\\b/.test(c)?'dark':/^light$/.test(c)?'light':(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}d.dataset.wtheme=t}})(document.documentElement)</script>
+<script>{THEME_JS}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
 <meta name="claude:search" content="{E(search)}">
@@ -788,7 +807,7 @@ def impressum():
 <h3>Hosting und Server-Protokolle</h3>
 <p>Beim Aufruf der Website verarbeitet der Hosting-Anbieter technisch notwendige Daten, insbesondere Ihre IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite, die übertragene Datenmenge und Angaben zu Ihrem Browser. Das ist nötig, um die Seite auszuliefern und sicher zu betreiben (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Die Speicherdauer bestimmt der Anbieter. Hosting-Anbieter: {host}</p>
 <h3>Rechner und Browser-Speicher</h3>
-<p>Der Rechner arbeitet in Ihrem Browser. Ihre Eingaben bleiben im Sitzungsspeicher Ihres Browsers (sessionStorage) und werden gelöscht, wenn Sie den Tab schließen. Sie verlassen Ihr Gerät nur, wenn Sie eine Anfrage senden; dann werden Ihre Angaben aus dem Rechner (ohne Preis) mitgeschickt, was Sie im Formular sehen und entfernen können. Die Wahl zwischen hellem und dunklem Design wird im lokalen Speicher (localStorage) Ihres Browsers behalten. Beides dient ausschließlich der von Ihnen gewünschten Funktion und ist nach § 165 Abs. 3 TKG 2021 ohne Einwilligung zulässig. Sie können den Speicher jederzeit in den Browser-Einstellungen löschen.</p>
+<p>Der Rechner arbeitet in Ihrem Browser. Ihre Eingaben bleiben im Sitzungsspeicher Ihres Browsers (sessionStorage) und werden gelöscht, wenn Sie den Tab schließen. Sie verlassen Ihr Gerät nur, wenn Sie eine Anfrage senden; dann werden Ihre Angaben aus dem Rechner (ohne Preis) mitgeschickt, was Sie im Formular sehen und entfernen können. Das Design richtet sich nach der Uhrzeit auf Ihrem Gerät: hell von Sonnenaufgang bis Sonnenuntergang in Wien, danach dunkel. Dafür wird nichts übertragen. Wenn Sie selbst umschalten, merkt sich Ihr Browser diese Wahl im lokalen Speicher (localStorage) bis zum nächsten Sonnenauf- oder -untergang. Beides dient ausschließlich der von Ihnen gewünschten Funktion und ist nach § 165 Abs. 3 TKG 2021 ohne Einwilligung zulässig. Sie können den Speicher jederzeit in den Browser-Einstellungen löschen.</p>
 <h3>Kontaktaufnahme und Anfragen</h3>
 <p>Wenn Sie das Formular verwenden, anrufen oder schreiben, verarbeiten wir Ihren Namen, Ihre Telefonnummer oder E-Mail-Adresse und Ihre Angaben zum Projekt (z. B. Bezirk, Art der Arbeiten, Zeitraum, Größe), um Ihre Anfrage zu beantworten und ein Angebot zu erstellen (Art. 6 Abs. 1 lit. b DSGVO, bei Anfragen ohne späteren Auftrag lit. f). Die Angaben im Formular sind freiwillig; ohne Kontaktmöglichkeit können wir nicht antworten. Wir geben Ihre Daten nicht weiter, außer an Dienstleister, die wir für Telefonie und E-Mail brauchen und die an unsere Weisungen gebunden sind. Wir löschen Anfragen, die zu keinem Auftrag führen, spätestens nach 12 Monaten. Bei einem Auftrag bewahren wir Unterlagen so lange auf, wie das Gesetz es verlangt (derzeit bis zu 7 Jahre, § 132 BAO).</p>
 {privacy_extra()}

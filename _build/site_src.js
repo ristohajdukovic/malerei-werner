@@ -435,7 +435,6 @@ for (const w of document.querySelectorAll('[data-ba]')) {
 /* ---------- light / dark switch: the page gets painted over ---------- */
 {
   const html = document.documentElement, KEY = 'werner-theme';
-  const dark = matchMedia('(prefers-color-scheme: dark)');
   const btns = document.querySelectorAll('.theme-btn');
   const cur = () => html.dataset.wtheme === 'dark' ? 'dark' : 'light';
   const label = () => {
@@ -444,9 +443,18 @@ for (const w of document.querySelectorAll('[data-ba]')) {
   };
   /* The host page (e.g. a preview frame) may set its own inline color-scheme on <html>; an explicit choice is
      therefore stored in data-wtheme + data-wset, and the stylesheet forces color-scheme from it. */
-  const apply = t => { html.dataset.wtheme = t; html.dataset.wset = '1'; try { localStorage.setItem(KEY, JSON.stringify(t)); } catch (e) {} label(); };
-  const follow = () => { if (html.dataset.wset) return; const c = getComputedStyle(html).colorScheme || ''; html.dataset.wtheme = /\bdark\b/.test(c) && !/\blight\b/.test(c) ? 'dark' : /^light$/.test(c) ? 'light' : (dark.matches ? 'dark' : 'light'); label(); };
-  follow(); addEventListener('load', follow); dark.addEventListener('change', follow);
+  const apply = t => { html.dataset.wtheme = t; html.dataset.wset = '1'; try { localStorage.setItem(KEY, JSON.stringify(t)); localStorage.setItem(KEY + '-until', String(wNextFlip(Date.now()))); } catch (e) {} label(); };
+  /* default: follow the sun at the visitor's own clock (light from sunrise to sunset in Vienna); a manual choice holds until the next sunrise or sunset */
+  const auto = () => (window.wDayAt && !window.wDayAt(Date.now())) ? 'dark' : 'light';
+  const follow = () => {
+    if (html.dataset.wset) {
+      let u = 0; try { u = +localStorage.getItem(KEY + '-until') || 0; } catch (e) {}
+      if (!u || Date.now() < u) return;
+      delete html.dataset.wset; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-until'); } catch (e) {}
+    }
+    const t = auto(); if (html.dataset.wtheme !== t) html.dataset.wtheme = t; label();
+  };
+  follow(); addEventListener('load', follow); setInterval(follow, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) follow(); });
   let busy = false;
   for (const b of btns) b.addEventListener('click', () => {
     if (busy) return;

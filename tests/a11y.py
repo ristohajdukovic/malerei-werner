@@ -67,16 +67,35 @@ with sync_playwright() as p:
     pg.click('.theme-btn'); pg.wait_for_timeout(100)
     check(pg.evaluate("document.documentElement.dataset.wtheme") in ('dark', 'light') and pg.locator('.paint-over').count() == 0, 'reduced motion: theme switches instantly')
     ctx.close()
-    # theme persists
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme='light'); pg = ctx.new_page(); pg.goto(B + '/demo/index.html'); pg.click('.theme-btn'); pg.wait_for_timeout(1500)
-    t = pg.evaluate("document.documentElement.dataset.wtheme"); pg.reload(); pg.wait_for_timeout(300)
-    check(t == 'dark' and pg.evaluate("document.documentElement.dataset.wtheme") == 'dark', 'theme choice persists across reload')
+    # theme follows the sun at the visitor's own clock (Vienna: 16 Dec sunrise ~07:39, sunset ~16:00; 21 Jun ~04:53 / ~20:58 local Vienna time)
+    DAY, NIGHT, SUMMER_EVE, SUMMER_LATE = '2026-12-16T12:00:00+01:00', '2026-12-16T21:30:00+01:00', '2026-06-21T19:30:00+02:00', '2026-06-21T21:30:00+02:00'
+    def at(iso, scheme='dark', w=390):
+        c = b.new_context(viewport={'width': w, 'height': 844}, color_scheme=scheme); p_ = c.new_page(); p_.clock.install(time=iso); p_.goto(B + '/demo/index.html'); p_.wait_for_timeout(300); return c, p_
+    th = lambda p_: p_.evaluate("document.documentElement.dataset.wtheme")
+    c1, p1 = at(DAY, 'dark'); check(th(p1) == 'light', 'auto: midday in December is light, even if the system prefers dark'); c1.close()
+    c1, p1 = at(NIGHT, 'light'); check(th(p1) == 'dark', 'auto: evening in December is dark, even if the system prefers light'); c1.close()
+    c1, p1 = at(SUMMER_EVE, 'light'); check(th(p1) == 'light', 'auto: 19:30 in June is still light'); c1.close()
+    c1, p1 = at(SUMMER_LATE, 'light'); check(th(p1) == 'dark', 'auto: 21:30 in June is dark'); c1.close()
+    c1, p1 = at('2026-12-16T07:20:00+01:00'); check(th(p1) == 'dark', 'auto: before sunrise is dark'); c1.close()
+    # it flips while the page stays open
+    c1, p1 = at('2026-12-16T15:59:00+01:00'); check(th(p1) == 'light', 'auto: just before sunset is light')
+    p1.clock.run_for(2 * 60 * 1000); p1.wait_for_timeout(200); check(th(p1) == 'dark', 'auto: switches to dark by itself at sunset while the page is open'); c1.close()
+    # the visitor's own device clock decides (not Vienna): same instant, different time zone, same answer
+    c1 = b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='America/New_York'); p1 = c1.new_page(); p1.clock.install(time='2026-12-16T11:00:00Z'); p1.goto(B + '/demo/index.html'); p1.wait_for_timeout(300)
+    check(th(p1) == 'light', 'auto: 11:00 UTC is Vienna daytime whatever the time zone'); c1.close()
+    # a manual choice persists across reload and holds until the next sunrise or sunset, then auto returns
+    c1, p1 = at(DAY, 'light'); p1.click('.theme-btn'); p1.wait_for_timeout(1500)
+    check(th(p1) == 'dark' and p1.evaluate("document.documentElement.dataset.wset") == '1', 'manual: click switches to dark at midday')
+    p1.reload(); p1.wait_for_timeout(300); check(th(p1) == 'dark', 'manual: choice persists across reload')
+    p1.clock.run_for(2 * 3600 * 1000); p1.wait_for_timeout(200); check(th(p1) == 'dark', 'manual: choice still holds before the next sunset')
+    p1.clock.run_for(3 * 3600 * 1000); p1.wait_for_timeout(200); p1.reload(); p1.wait_for_timeout(300)
+    check(th(p1) == 'dark' and p1.evaluate("localStorage.getItem('werner-theme')") is None, 'manual: after sunset the choice is dropped and auto (dark) takes over'); c1.close()
     # a host page that forces an inline color-scheme (preview frames do) must not stop the switch from working
-    ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme='dark'); pg2 = ctx2.new_page(); pg2.add_init_script("document.addEventListener('readystatechange',()=>{document.documentElement.style.colorScheme='dark';document.documentElement.setAttribute('data-theme','dark')})")
+    ctx2 = b.new_context(viewport={'width': 390, 'height': 844}, color_scheme='dark'); pg2 = ctx2.new_page(); pg2.clock.install(time=NIGHT); pg2.add_init_script("document.addEventListener('readystatechange',()=>{document.documentElement.style.colorScheme='dark';document.documentElement.setAttribute('data-theme','dark')})")
     pg2.goto(B + '/demo/index.html'); pg2.wait_for_timeout(300); check(pg2.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(17, 18, 20)', 'host-forced dark: starts dark')
     pg2.click('.theme-btn'); pg2.wait_for_timeout(1800)
     check(pg2.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(255, 255, 255)' and pg2.evaluate("getComputedStyle(document.querySelector('.brand .ink')).filter") == 'none', 'host-forced dark: switch to light really is light and the logo is not inverted')
     pg2.click('.theme-btn'); pg2.wait_for_timeout(1800)
     check(pg2.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(17, 18, 20)' and 'invert' in pg2.evaluate("getComputedStyle(document.querySelector('.brand .ink')).filter"), 'host-forced dark: switching back is dark with the logo inverted'); ctx2.close()
-    ctx.close(); b.close()
+    b.close()
 print(f'{n} checks, {len(fails)} failed'); sys.exit(1 if fails else 0)
