@@ -100,7 +100,7 @@ Die Seite `impressum.html` ist ausformuliert (ECG, GewO § 63, MedienG § 25, DS
 
 | Angabe | Wo | Stand |
 |---|---|---|
-| Telefon und E-Mail (Pflicht, ECG § 5) | `facts.json` phone, phone_show, email | ☐ offen |
+| Telefon und E-Mail (Pflicht, ECG § 5) | `facts.json` phone, phone_show, email | eingetragen nach Etikett (Foto von Risto, 16.12.2026) ☐ Werner bestätigt |
 | UID-Nummer, falls vorhanden | `facts.json` uid | ☐ offen |
 | Rechtsform: Einzelunternehmen, nicht im Firmenbuch? (sonst Firmenbuchnummer und -gericht statt GewO § 63) | Impressum, Zeile „Medieninhaber“ | ☐ offen |
 | Gewerbebehörde: Magistratisches Bezirksamt für den 16. Bezirk | Impressum | ☐ bitte prüfen |
@@ -111,3 +111,5 @@ Die Seite `impressum.html` ist ausformuliert (ECG, GewO § 63, MedienG § 25, DS
 | Antwortzeit bei Barrierefreiheits-Meldungen: Vorschlag 2 Wochen | Barrierefreiheit | ☐ bestätigen |
 
 Hinweise: Ein Cookie-Banner ist nicht nötig, solange die Website keine Cookies und keine Analyse- oder Werbedienste nutzt. Das Barrierefreiheitsgesetz (BaFG) nimmt Kleinstunternehmen (unter 10 Beschäftigte, höchstens 2 Mio. € Umsatz) bei Dienstleistungen aus; eine Pflichterklärung braucht diese Website nicht. Die Barrierefreiheits-Seite ist freiwillig und behauptet keine geprüfte Konformität. Ein Rechtsanwalt oder die WKO-Rechtsberatung sollte den Text einmal gegenlesen. Wird die Website bei GitHub Pages gehostet, muss der Hosting-Anbieter (GitHub, USA) im Datenschutz genannt sein: GitHub speichert die IP-Adressen der Besucher.
+
+Domain: Die E-Mail-Adresse auf dem Etikett endet auf `malerei-derwerner.at`. Ob das auch die Adresse der Website wird, ist offen (`facts.json` domain bleibt leer, bis Werner es bestätigt; die frühere Annahme `malerei-werner.at` ist falsch).

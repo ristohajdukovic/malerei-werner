@@ -76,10 +76,10 @@ def set_target(name):
     B.priced = B.pricing != 'none'
     contact = not B.demo
     for k in ('domain', 'phone', 'phone_show', 'email', 'hours'):
-        v = FACTS.get(k) if contact else None
+        v = FACTS.get(k) if (contact or k in ('phone', 'phone_show', 'email')) else None   # the demo shows the business's own phone and e-mail, nothing else
         if contact and not v and B.draft: v = PLACEHOLDER.get(k)
         C[k] = v
-    B.contact = contact and bool(C['phone'])
+    B.contact = bool(C['phone'])
     # form endpoint: same-origin path or https URL of the enquiry handler (server/enquiry_app.py). null = live submission off
     ep = FACTS.get('form_endpoint') if contact else None
     if contact and not ep and B.draft: ep = '/anfrage'
@@ -169,7 +169,7 @@ PHONE_ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6
 
 def call_el(cls, demo_label='Anrufen', number=True):
     """A phone action. Demo: a button that explains the call (nothing is dialled). Live: a tel: link."""
-    if B.demo or not B.contact:
+    if not B.contact:
         return f'<button type="button" class="{cls}" data-demo="call" aria-label="{demo_label} (Vorschau, es wird nicht gewählt)">{PHONE_ICON}<span>{demo_label}</span></button>'
     label = C['phone_show'] if number else demo_label
     return f'<a class="{cls}" href="tel:{TEL}" aria-label="Anrufen: {C["phone_show"]}">{PHONE_ICON}<span>{label}</span></a>'
@@ -186,8 +186,8 @@ def pps_html(panels, label):
 
 def bar_html():
     if B.demo:
-        if not B.fixture: return ''
-        return '<div class="demo-bar" role="note"><span>Entwurf · keine Übermittlung</span><span class="demo-tag">Testlayout mit Platzhalterbildern</span></div>'
+        extra = '<span class="demo-tag">Testlayout mit Platzhalterbildern</span>' if B.fixture else ''
+        return '<div class="demo-bar" role="note"><span>Entwurf · keine veröffentlichte Website · Formular sendet nichts</span>' + extra + '</div>'
     if B.draft:
         return '<div class="demo-bar" role="note"><span>Prüfentwurf · Platzhalterdaten, nicht veröffentlichen</span></div>'
     return ''
@@ -332,7 +332,7 @@ def cta(district=None, ref=None):
     info = [f'<li>{E(C["street"])}, {C["zip"]} Wien</li>'] if (C.get('visit') or B.demo) else []
     if B.contact:
         info = [f'<li><a href="mailto:{C["email"]}">{C["email"]}</a></li>'] + ([f'<li>{C["hours"]}</li>'] if C.get('hours') else []) + info
-    note = '' if B.contact and not B.draft else ('<p class="note">Vorschau: Anfragen und Anrufe sind hier ohne Funktion. Telefon, E-Mail und Zeiten trägt der Betrieb nach der Freigabe ein.</p>' if B.demo else '<p class="note">Entwurf: Telefon, E-Mail und Zeiten trägt der Betrieb nach der Freigabe ein.</p>')
+    note = '' if B.contact and not B.draft and not B.demo else ('<p class="note">In dieser Vorschau sendet das Formular nichts. Öffnungszeiten trägt der Betrieb nach der Freigabe ein.</p>' if B.demo else '<p class="note">Entwurf: Telefon, E-Mail und Zeiten trägt der Betrieb nach der Freigabe ein.</p>')
     refhtml = ''
     if ref:
         refhtml = f'<p class="ref" id="f-ref-t">Bezug: Projekt „{E(ref["title"])}“</p><input type="hidden" id="f-ref" name="ref" value="{E(ref["title"])}">'
@@ -421,7 +421,6 @@ def footer(prefix=''):
 <nav class="f-col" aria-label="Leistungen"><h3>Leistungen</h3><ul>{sv}</ul></nav>
 <nav class="f-col f-dist" aria-label="Bezirke"><h3>Maler in Wien – alle Bezirke</h3><ul>{dl}</ul></nav>
 <div class="base"><span>© {YEAR} Malerei der Werner, Wien</span><span>{legal}</span></div>
-{'<p class="f-prev">Vorschau der Website: Anfragen und Anrufe sind hier ohne Funktion.</p>' if B.demo and not B.fixture else ''}
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="site.js" defer></script>

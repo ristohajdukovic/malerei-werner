@@ -28,7 +28,7 @@ PLACEHOLDERS = ['malerei-werner.at', '0664 000', '+43 664 000', 'office@malerei-
 
 # 1 the real project data: production refuses, lists every missing decision
 r = subprocess.run([sys.executable, os.path.join(ROOT, '_build', 'build.py'), '--target', 'production'], capture_output=True, text=True)
-check(r.returncode == 2 and all(k in r.stdout for k in ('domain', 'phone', 'email', 'services_approved', 'districts_approved', 'identity_confirmed', 'site_visit', 'claims_reviewed')), 'production refuses and lists every missing decision')
+check(r.returncode == 2 and all(k in r.stdout for k in ('domain', 'services_approved', 'districts_approved', 'identity_confirmed', 'site_visit', 'claims_reviewed')), 'production refuses and lists every missing decision')
 check(not os.path.exists(os.path.join(ROOT, 'dist', 'production')), 'refused production build leaves no output folder')
 
 # 2 subset approval: services, districts, hours, address, claims
@@ -76,7 +76,8 @@ check(not CS.scan(os.path.join(ROOT, 'dist', 'production-draft')), 'real draft p
 dr = text_of(os.path.join(ROOT, 'dist', 'production-draft'))
 check('Prüfentwurf' in dr['index.html'] and 'noindex' in dr['index.html'] and 'Disallow: /' in dr['robots.txt'], 'draft is marked and noindex')
 dm = text_of(os.path.join(ROOT, 'dist', 'demo'))
-check('tel:' not in dm['index.html'] and 'mailto:' not in dm['index.html'] and 'maps/search' not in dm['index.html'], 'demo has no tel, mailto or directions link')
+import re as _re
+check(set(_re.findall(r'(?:tel|mailto):[^"]+', dm['index.html'])) <= {'tel:+436504326505', 'mailto:office@malerei-derwerner.at'} and 'maps/search' not in dm['index.html'] and 'wa.me' not in dm['index.html'], 'demo links only to the business phone and e-mail, no directions or WhatsApp link')
 
 # 5 sentence splitter keeps ordinals and abbreviations together
 check(G.split_sentences('Malerei der Werner malt im 1. Bezirk Wohnungen. Zweiter Satz z. B. mit Abkürzung.') == ['Malerei der Werner malt im 1. Bezirk Wohnungen.', 'Zweiter Satz z. B. mit Abkürzung.'], 'sentence splitter ignores ordinals and abbreviations')

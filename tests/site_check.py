@@ -36,7 +36,7 @@ for t in targets:
                 if t.startswith('demo') and tag in ('script', 'link', 'img', 'image') : bad.append(f'{t}/{f.name}: external resource {v}')
                 continue
             if v.startswith(('tel:', 'mailto:', 'data:')):
-                if t.startswith('demo'): bad.append(f'{t}/{f.name}: {v} in demo')
+                if t.startswith('demo') and v not in ('tel:+436504326505', 'mailto:office@malerei-derwerner.at') and not v.startswith('data:'): bad.append(f'{t}/{f.name}: {v} in demo (only the business phone and e-mail may appear)')
                 continue
             u = urlsplit(v); path = unquote(u.path) or f.name
             tgt = d / path
@@ -47,8 +47,7 @@ for t in targets:
             except Exception as e: bad.append(f'{t}/{f.name}: JSON-LD #{i} invalid: {e}')
         if 'googleapis' in txt or 'gstatic' in txt or 'wa.me' in txt or 'whatsapp' in txt.lower(): bad.append(f'{t}/{f.name}: external font/WhatsApp reference')
         if t.startswith('demo') and 'noindex' not in txt: bad.append(f'{t}/{f.name}: demo page without noindex')
-        if t.startswith('demo') and 'ohne Funktion' not in txt: bad.append(f'{t}/{f.name}: demo notice missing')
-        if t.startswith('demo') and 'class="demo-bar"' in txt: bad.append(f'{t}/{f.name}: top draft bar must not be on the demo')
+        if t.startswith('demo') and 'keine veröffentlichte Website' not in txt: bad.append(f'{t}/{f.name}: demo notice missing')
         if t == 'demo-details' and re.search(r'€|(drei|fünf|\d)\s+(bis\s+\w+\s+)?Arbeitstag|Preisrechner|USt', txt): bad.append(f'{t}/{f.name}: price wording in details-only build')
         for im in p.imgs:
             if 'alt' not in im: bad.append(f'{t}/{f.name}: img without alt {im.get("src")}')

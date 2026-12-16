@@ -135,8 +135,7 @@ with sync_playwright() as p:
     # demo phone buttons
     check(pg.locator('.top .call').count() == 0, 'no phone icon in the header')
     pg.goto(U('demo')); pg.wait_for_timeout(300)
-    pg.click('.hero .callline'); pg.wait_for_timeout(100)
-    check('wird nichts gewählt' in pg.locator('#toast').inner_text(), 'demo call explains and does not dial')
+    check(pg.locator('.hero .callline').get_attribute('href') == 'tel:+436504326505' and '43 26 505' in pg.locator('.hero .callline').inner_text(), 'hero shows the business number as a call link')
     check(pg.url.startswith(BASE), 'no navigation away')
     check(not pg.ext, f'no external requests: {pg.ext}')
     check(not pg.errs, f'no console errors: {pg.errs}')

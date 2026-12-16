@@ -2,9 +2,9 @@
   "_comment": "Alle Entscheidungen des Betriebs an EINER Stelle. null/false = NICHT bestätigt. Die Produktion verweigert den Bau, bis die Pflichtangaben bestätigt sind. Quelle der Fragen: docs/werner-freigabe.md.",
   "identity_confirmed": false,
   "domain": null,
-  "phone": null,
-  "phone_show": null,
-  "email": null,
+  "phone": "+43 650 4326505",
+  "phone_show": "+43 650 43 26 505",
+  "email": "office@malerei-derwerner.at",
   "hours": null,
   "customers_visit": null,
   "site_visit": null,
@@ -21,5 +21,6 @@
   "whatsapp_photos": false,
   "short_url": null,
   "uid": null,
-  "hosting": null
+  "hosting": null,
+  "contact_source": "Etikett von Werner (Foto von Risto, 2026-12-16); Werner bestätigt in der Freigabe"
 }

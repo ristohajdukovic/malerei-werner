@@ -35,7 +35,7 @@ with sync_playwright() as p:
     check('Werner' in pg.locator('.top .brand').inner_text(), 'brand name still readable by assistive tech')
     # one primary action in the hero, phone as a text line
     check(vis(pg, '.hero .btn') == 1, 'hero: exactly one button')
-    check(vis(pg, '.hero .callline') == 1 and 'anrufen' in pg.locator('.hero .callline').inner_text().lower(), 'hero: phone line under the button')
+    check(vis(pg, '.hero .callline') == 1 and '650' in pg.locator('.hero .callline').inner_text(), 'hero: the phone number sits under the button')
     check(pg.locator('.hero .btn').evaluate("e => !e.classList.contains('ghost')"), 'hero button is the primary style')
     check(vis(pg, '.mnav .btn') <= 1, 'mobile menu: at most one button')
     pg.click('.burger'); pg.wait_for_timeout(300)
