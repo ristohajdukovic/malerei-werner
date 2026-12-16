@@ -333,7 +333,7 @@ button.btn[disabled]{opacity:.65;cursor:progress}
 .cs{display:grid;gap:10px}
 .cs-h{display:grid;grid-template-columns:28px 52px minmax(0,1fr);gap:10px;align-items:center}
 .cs-h h3{margin:0;font-size:18px}.cs-h .small{margin:2px 0 0}
-.num{width:28px;height:28px;border-radius:50%;background:var(--paint);color:#fff;font:800 14px/28px "Archivo",sans-serif;text-align:center}
+.cs-h .num{width:28px;height:28px;border-radius:50%;background:var(--paint);color:#fff;font:800 14px/28px "Archivo",sans-serif;text-align:center}
 .ic{width:52px;height:41px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic .a{stroke:var(--acc)}.ic .f{fill:var(--ink);stroke:none}
 label.big{position:relative;display:block}
 label.big input{width:100%;min-height:60px;padding:10px 52px 10px 16px;font:700 26px/1.2 "Figtree",sans-serif;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
@@ -448,3 +448,11 @@ svg[hidden]{display:none}
 }
 
 .legal h2{margin-top:2.2em}.legal h3{font-size:1.05rem;margin:1.6em 0 .3em}.legal p{max-width:68ch}.f-prev{margin:18px 0 0;font-size:13px;color:var(--mut)}
+
+/* district pages: facts block must not overflow, long words break */
+.facts{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.facts dd,.facts dt,.hero h1,.hero .lead{overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:719.98px){
+  .facts{margin-top:24px}.facts div{padding:12px 0}.facts dd{font-size:15px;line-height:1.4}
+  .wall .num{font-size:clamp(84px,24vw,140px)}.wall .num small{font-size:.2em;margin-top:.3em;padding-inline:8px}
+}

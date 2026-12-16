@@ -79,6 +79,18 @@ with sync_playwright() as p:
     small = pg.evaluate("""() => [...document.querySelectorAll('.hero .btn, .hero .callline, .burger, .c-rest > summary, .basis > summary')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height < 44; }).map(e => e.className)""")
     check(not small, f'tap targets at least 44px high: {small}'); pg.context.close()
 
+    # every district page: big number sits inside the painted wall, nothing overflows
+    import glob, os
+    dpages = sorted(os.path.basename(f) for f in glob.glob('dist/demo/maler-wien-1*.html'))
+    for w in (320, 390):
+        ctx = br.new_context(viewport={'width': w, 'height': 800}, is_mobile=True, has_touch=True, reduced_motion='reduce'); pg = ctx.new_page()
+        for f in dpages:
+            pg.goto(f'{B}/demo/{f}'); pg.wait_for_timeout(120)
+            r = pg.evaluate("""() => { const W = innerWidth, wl = document.querySelector('.wall'), n = wl.querySelector('.num'), a = n.getBoundingClientRect(), b = wl.getBoundingClientRect(), sm = n.querySelector('small').getBoundingClientRect();
+              const over = [...document.querySelectorAll('main *')].filter(e => { if (e.closest('.mq-track,.pps')) return false; const r = e.getBoundingClientRect(); return r.width && (r.right > W + 0.5 || r.left < -0.5); }).length;
+              return { sw: document.documentElement.scrollWidth, over, inside: a.top >= b.top && sm.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1, big: a.width > 150 }; }""")
+            check(r['sw'] <= w and r['over'] == 0 and r['inside'] and r['big'], f'{f} @{w}: district number inside the wall, no overflow {r}')
+        ctx.close()
     # desktop keeps its layout
     pg = new('demo/index.html', 1280, 900)
     check(pg.locator('.top .brand > span').evaluate("e => e.getBoundingClientRect().width > 40"), 'desktop: brand name visible')
