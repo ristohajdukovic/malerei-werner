@@ -86,6 +86,8 @@ def set_target(name):
     if ep and not re.fullmatch(r'/[A-Za-z0-9._~/-]*|https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~/-]*)?', ep):
         raise SystemExit('facts.form_endpoint must be a path like /anfrage or an https URL')
     C['endpoint'] = ep
+    C['uid'] = FACTS.get('uid') if contact else None
+    C['hosting'] = FACTS.get('hosting') if contact else None
     C['visit'] = bool(FACTS.get('customers_visit')) and contact          # customers may come to the address: only then an address in the contact box and a directions link
     C['short'] = FACTS.get('short_url') if contact else None
     # WhatsApp only for photos, only when Werner confirmed a dedicated number AND wants photos that way
@@ -184,8 +186,8 @@ def pps_html(panels, label):
 
 def bar_html():
     if B.demo:
-        extra = '<span class="demo-tag">Testlayout mit Platzhalterbildern</span>' if B.fixture else ''
-        return '<div class="demo-bar" role="note"><span>Entwurf · keine Übermittlung</span>' + extra + '</div>'
+        if not B.fixture: return ''
+        return '<div class="demo-bar" role="note"><span>Entwurf · keine Übermittlung</span><span class="demo-tag">Testlayout mit Platzhalterbildern</span></div>'
     if B.draft:
         return '<div class="demo-bar" role="note"><span>Prüfentwurf · Platzhalterdaten, nicht veröffentlichen</span></div>'
     return ''
@@ -330,7 +332,7 @@ def cta(district=None, ref=None):
     info = [f'<li>{E(C["street"])}, {C["zip"]} Wien</li>'] if (C.get('visit') or B.demo) else []
     if B.contact:
         info = [f'<li><a href="mailto:{C["email"]}">{C["email"]}</a></li>'] + ([f'<li>{C["hours"]}</li>'] if C.get('hours') else []) + info
-    note = '' if B.contact and not B.draft else '<p class="note">Entwurf: Telefon, E-Mail und Zeiten trägt der Betrieb nach der Freigabe ein.</p>'
+    note = '' if B.contact and not B.draft else ('<p class="note">Vorschau: Anfragen und Anrufe sind hier ohne Funktion. Telefon, E-Mail und Zeiten trägt der Betrieb nach der Freigabe ein.</p>' if B.demo else '<p class="note">Entwurf: Telefon, E-Mail und Zeiten trägt der Betrieb nach der Freigabe ein.</p>')
     refhtml = ''
     if ref:
         refhtml = f'<p class="ref" id="f-ref-t">Bezug: Projekt „{E(ref["title"])}“</p><input type="hidden" id="f-ref" name="ref" value="{E(ref["title"])}">'
@@ -404,7 +406,7 @@ def footer(prefix=''):
         lines.append(f'<br><a href="tel:{TEL}">{C["phone_show"]}</a><br><a href="mailto:{C["email"]}">{C["email"]}</a>')
     hours = f'<p class="f-hours">Erreichbar {C["hours"]}</p>' if B.contact and C.get('hours') else ''
     links = f'<a href="{C["maps"]}" rel="noopener">Route planen</a> · ' if (C.get('visit') and not B.demo) else ''
-    legal = '<a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a>'
+    legal = '<a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a> · <a href="impressum.html#barrierefreiheit">Barrierefreiheit</a>'
     if not B.noindex: legal += ' · <a href="sitemap.xml">Sitemap</a> · <a href="llms.txt">llms.txt</a>'
     return f'''{marquee()}<footer class="foot"><div class="in">
 <div class="f-nap">
@@ -419,6 +421,7 @@ def footer(prefix=''):
 <nav class="f-col" aria-label="Leistungen"><h3>Leistungen</h3><ul>{sv}</ul></nav>
 <nav class="f-col f-dist" aria-label="Bezirke"><h3>Maler in Wien – alle Bezirke</h3><ul>{dl}</ul></nav>
 <div class="base"><span>© {YEAR} Malerei der Werner, Wien</span><span>{legal}</span></div>
+{'<p class="f-prev">Vorschau der Website: Anfragen und Anrufe sind hier ohne Funktion.</p>' if B.demo and not B.fixture else ''}
 </div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="site.js" defer></script>
@@ -744,34 +747,60 @@ def project_page(p):
 def privacy_extra():
     parts = []
     if C.get('endpoint') and not B.demo:
-        parts.append('<p>Formular: Name, Telefonnummer oder E-Mail-Adresse und Ihre Beschreibung werden über unseren Server per E-Mail an den Betrieb zugestellt und dort nur zur Bearbeitung Ihrer Anfrage verwendet. Der Server speichert die Anfrage nicht und schreibt keine Inhalte in Protokolle. <span class="mut">[Entwurf: Mail-Anbieter, Aufbewahrung und Rechtsgrundlage eintragen]</span></p>')
+        parts.append('<p>Formular: Name, Telefonnummer oder E-Mail-Adresse und Ihre Beschreibung werden über unseren Server per E-Mail an den Betrieb zugestellt und dort nur zur Bearbeitung Ihrer Anfrage verwendet. Der Server speichert die Anfrage nicht und schreibt keine Inhalte in Protokolle.</p>')
     if C.get('whatsapp') and not B.demo:
-        parts.append('<p>WhatsApp: Der Link „Fotos per WhatsApp schicken“ öffnet WhatsApp erst nach Ihrem Klick. Es werden dabei keine Angaben aus dem Formular übertragen; Ihre Nachricht unterliegt den Bedingungen von WhatsApp. <span class="mut">[Entwurf: rechtlich prüfen]</span></p>')
+        parts.append('<p>WhatsApp: Der Link „Fotos per WhatsApp schicken“ öffnet WhatsApp erst nach Ihrem Klick. Es werden dabei keine Angaben aus dem Formular übertragen; Ihre Nachricht unterliegt den Bedingungen von WhatsApp.</p>')
     return ''.join(parts)
 
 def impressum():
-    h = head('Impressum – Malerei der Werner', 'Impressum und Datenschutz von Malerei der Werner, Maler und Anstreicher in Wien.', 'impressum.html',
-             'Legal notice and privacy page of a Vienna painting business, with labelled blanks still to be filled in. A plain text page.', {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Impressum'})
+    h = head('Impressum und Datenschutz – Malerei der Werner', 'Impressum, Datenschutzerklärung und Hinweise zur Barrierefreiheit von Malerei der Werner, Maler und Anstreicher in Wien.', 'impressum.html',
+             'Legal notice, privacy policy and accessibility statement of a Vienna painting business. A plain text page; blanks are marked and are filled in by the business.', {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Impressum'})
     blank = '<span class="mut">– noch eintragen –</span>'
-    tel = E(C['phone']) if B.contact else blank
+    tel = E(C['phone_show'] or C['phone']) if B.contact else blank
     mail = E(C['email']) if B.contact else blank
-    rows = [('Inhaber', f"{C['title']} {C['owner']}"), ('Auftritt', 'Malerei der Werner'), ('Anschrift', f"{C['street']}, {C['zip']} {C['city']}"), ('Telefon', tel), ('E-Mail', mail),
-            ('Gewerbe', 'Maler und Tapezierer, verbunden mit Lackierer, Vergolder und Staffierer; Schilderherstellung (verbundenes Gewerbe)'), ('GISA-Zahl', C['gisa']), ('UID-Nummer', blank),
-            ('Gewerbebehörde', blank), ('Kammer', 'Wirtschaftskammer Wien, Landesinnung Maler und Tapezierer'),
+    uid = E(C['uid']) if C.get('uid') else blank
+    host = E(C['hosting']) if C.get('hosting') else blank
+    adr = f"{E(C['street'])}, {C['zip']} {C['city']}, Österreich"
+    rows = [('Medieninhaber und Diensteanbieter', f"{C['title']} {E(C['owner'])}, Einzelunternehmen"), ('Unternehmensname', 'Malerei der Werner'), ('Anschrift', adr), ('Telefon', tel), ('E-Mail', mail),
+            ('Unternehmensgegenstand', 'Maler und Tapezierer, verbunden mit Lackierer, Vergolder und Staffierer; Schilderherstellung (verbundenes Gewerbe)'),
+            ('GISA-Zahl', C['gisa']), ('UID-Nummer', uid), ('Berufsbezeichnung', 'Malermeister (verliehen in Österreich)'),
+            ('Gewerbebehörde', 'Magistratisches Bezirksamt für den 16. Bezirk, Wien'), ('Kammer', 'Wirtschaftskammer Wien, Landesinnung Maler und Tapezierer'),
             ('Berufsrecht', 'Gewerbeordnung (www.ris.bka.gv.at)')]
     tbl = ''.join(f'<tr><th>{a}</th><td>{b}</td></tr>' for a, b in rows)
-    body = f'''{header()}
-<main id="main" class="band"><div class="in narrow">
+    ctrl = f"{C['title']} {E(C['owner'])}, {adr}" + (f", Telefon {tel}, E-Mail {mail}" if B.contact else f", Telefon {blank}, E-Mail {blank}")
+    body = f"""{header()}
+<main id="main" class="band"><div class="in narrow legal">
 <h1>Impressum</h1>
-<p>Angaben gemäß § 5 ECG und § 25 Mediengesetz.</p>
+<p>Angaben gemäß § 5 E-Commerce-Gesetz (ECG), § 63 Gewerbeordnung (GewO) und § 25 Mediengesetz.</p>
 <table class="imp">{tbl}</table>
-<h2 id="datenschutz">Datenschutz</h2>
-<p>Diese Website setzt keine Tracking-Cookies und lädt keine Schriften oder Skripte von fremden Servern. Der Rechner merkt sich Ihre Eingaben nur in Ihrem eigenen Browser (Sitzungsspeicher) und löscht sie, wenn Sie den Tab schließen; die Wahl zwischen hellem und dunklem Design bleibt gespeichert. Wenn Sie uns über das Formular, per E-Mail oder telefonisch kontaktieren, verwenden wir Ihre Angaben nur zur Bearbeitung Ihrer Anfrage. Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Beschwerde bei der Österreichischen Datenschutzbehörde.</p>
+<p><strong>Offenlegung nach § 25 Mediengesetz:</strong> Medieninhaber ist {C['title']} {E(C['owner'])}, Sitz in Wien. Grundlegende Richtung der Website: Information über die Leistungen von Malerei der Werner und Möglichkeit zur Kontaktaufnahme.</p>
+<p>Die Illustrationen auf dieser Website sind gezeichnet und keine Fotos ausgeführter Arbeiten. Die Schriften Archivo und Figtree stehen unter der SIL Open Font License und werden von dieser Website selbst ausgeliefert.</p>
+
+<h2 id="datenschutz">Datenschutzerklärung</h2>
+<p>Wir verarbeiten personenbezogene Daten nur, soweit das für diese Website und die Bearbeitung Ihrer Anfrage nötig ist, und nach der Datenschutz-Grundverordnung (DSGVO), dem Datenschutzgesetz (DSG) und § 165 Telekommunikationsgesetz 2021 (TKG 2021).</p>
+<h3>Verantwortlicher</h3>
+<p>{ctrl}</p>
+<h3>Kein Tracking, keine Cookies, keine fremden Server</h3>
+<p>Diese Website verwendet keine Analyse- und Werbedienste, keine Social-Media-Plugins, keine eingebetteten Karten oder Videos und keine Cookies. Schriften, Bilder und Skripte kommen von dieser Website selbst. Ein Einwilligungsbanner ist daher nicht nötig.</p>
+<h3>Hosting und Server-Protokolle</h3>
+<p>Beim Aufruf der Website verarbeitet der Hosting-Anbieter technisch notwendige Daten, insbesondere Ihre IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite, die übertragene Datenmenge und Angaben zu Ihrem Browser. Das ist nötig, um die Seite auszuliefern und sicher zu betreiben (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Die Speicherdauer bestimmt der Anbieter. Hosting-Anbieter: {host}</p>
+<h3>Rechner und Browser-Speicher</h3>
+<p>Der Rechner arbeitet in Ihrem Browser. Ihre Eingaben bleiben im Sitzungsspeicher Ihres Browsers (sessionStorage) und werden gelöscht, wenn Sie den Tab schließen. Sie verlassen Ihr Gerät nur, wenn Sie eine Anfrage senden; dann werden Ihre Angaben aus dem Rechner (ohne Preis) mitgeschickt, was Sie im Formular sehen und entfernen können. Die Wahl zwischen hellem und dunklem Design wird im lokalen Speicher (localStorage) Ihres Browsers behalten. Beides dient ausschließlich der von Ihnen gewünschten Funktion und ist nach § 165 Abs. 3 TKG 2021 ohne Einwilligung zulässig. Sie können den Speicher jederzeit in den Browser-Einstellungen löschen.</p>
+<h3>Kontaktaufnahme und Anfragen</h3>
+<p>Wenn Sie das Formular verwenden, anrufen oder schreiben, verarbeiten wir Ihren Namen, Ihre Telefonnummer oder E-Mail-Adresse und Ihre Angaben zum Projekt (z. B. Bezirk, Art der Arbeiten, Zeitraum, Größe), um Ihre Anfrage zu beantworten und ein Angebot zu erstellen (Art. 6 Abs. 1 lit. b DSGVO, bei Anfragen ohne späteren Auftrag lit. f). Die Angaben im Formular sind freiwillig; ohne Kontaktmöglichkeit können wir nicht antworten. Wir geben Ihre Daten nicht weiter, außer an Dienstleister, die wir für Telefonie und E-Mail brauchen und die an unsere Weisungen gebunden sind. Wir löschen Anfragen, die zu keinem Auftrag führen, spätestens nach 12 Monaten. Bei einem Auftrag bewahren wir Unterlagen so lange auf, wie das Gesetz es verlangt (derzeit bis zu 7 Jahre, § 132 BAO).</p>
 {privacy_extra()}
-<p class="note">Datenschutztext ist ein Entwurf – bitte rechtlich prüfen. Zu klären: Hosting-Anbieter und Serverprotokolle, E-Mail-Versand des Formulars (Anbieter, Aufbewahrung), Browser-Speicher (Sitzungsspeicher des Rechners, Design-Wahl), Schriften (lokal, keine externen Anfragen), Messenger-Link und Aufbewahrungsfristen.</p>
+<h3>Externe Links</h3>
+<p>Links zu anderen Seiten (zum Beispiel zur Wirtschaftskammer) öffnen erst nach Ihrem Klick. Für deren Datenverarbeitung sind die jeweiligen Betreiber verantwortlich.</p>
+<h3>Ihre Rechte</h3>
+<p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Wenden Sie sich dazu an die oben genannten Kontaktdaten. Eine automatisierte Entscheidungsfindung findet nicht statt. Wenn Sie meinen, dass die Verarbeitung Ihrer Daten gegen das Datenschutzrecht verstößt, können Sie sich bei der Datenschutzbehörde beschweren: Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at" rel="noopener">www.dsb.gv.at</a>, dsb@dsb.gv.at.</p>
+
+<h2 id="barrierefreiheit">Barrierefreiheit</h2>
+<p>Wir wollen, dass diese Website für alle gut benutzbar ist, und orientieren uns an den Web Content Accessibility Guidelines (WCAG) 2.2, Stufe AA. Dazu gehören: Bedienung mit der Tastatur und mit Touch, ausreichende Farbkontraste in hellem und dunklem Design, Textalternativen für Bilder, beschriftete Formularfelder mit Fehlermeldungen, Rücksicht auf die Einstellung „Bewegung reduzieren“ und Text, der sich vergrößern lässt. Die Illustrationen sind als solche beschriftet.</p>
+<p>Eine vollständige Prüfung nach WCAG durch Dritte liegt nicht vor. Wenn Ihnen eine Barriere auffällt oder Sie Inhalte in anderer Form brauchen, schreiben Sie oder rufen Sie an: {mail}, Telefon {tel}. Wir antworten möglichst innerhalb von zwei Wochen und suchen eine Lösung.</p>
+<p class="note">{'Stand: ' + ['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][datetime.date.today().month - 1] + ' ' + str(datetime.date.today().year) + '. ' + ('' if B.contact else 'Felder mit „noch eintragen“ ergänzt der Betrieb mit seinen bestätigten Angaben, bevor die Website veröffentlicht wird.')}</p>
 </div></main>
 {cta()}
-{footer()}'''
+{footer()}"""
     write('impressum.html', h + body)
 
 def start_page():

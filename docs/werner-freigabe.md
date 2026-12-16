@@ -93,3 +93,21 @@ Jede Aussage steht nur auf der Seite, wenn Werner sie ausdrücklich bestätigt. 
 ## 6. Rechtstexte unvollständig
 
 Impressum und Datenschutz sind **nicht vollständig**, bis Werner liefert: UID-Nummer, zuständige Gewerbebehörde, Hosting-Anbieter, Art der Anfrageübertragung (Postfach/Server), Speicherdauer, Schriftarten (lokal eingebunden), Messaging-Links (WhatsApp). Der Entwurf kennzeichnet diese Stellen sichtbar. Vor Veröffentlichung von einer fachkundigen Stelle prüfen lassen.
+
+## Rechtliche Seiten (Impressum, Datenschutz, Barrierefreiheit)
+
+Die Seite `impressum.html` ist ausformuliert (ECG, GewO § 63, MedienG § 25, DSGVO Art. 13, § 165 TKG 2021). Vor der Veröffentlichung muss der Betrieb bestätigen oder ergänzen. Erst danach ist sie vollständig:
+
+| Angabe | Wo | Stand |
+|---|---|---|
+| Telefon und E-Mail (Pflicht, ECG § 5) | `facts.json` phone, phone_show, email | ☐ offen |
+| UID-Nummer, falls vorhanden | `facts.json` uid | ☐ offen |
+| Rechtsform: Einzelunternehmen, nicht im Firmenbuch? (sonst Firmenbuchnummer und -gericht statt GewO § 63) | Impressum, Zeile „Medieninhaber“ | ☐ offen |
+| Gewerbebehörde: Magistratisches Bezirksamt für den 16. Bezirk | Impressum | ☐ bitte prüfen |
+| Fachgruppe/Landesinnung bei der WK Wien, genaue Bezeichnung | Impressum, Zeile „Kammer“ | ☐ bitte prüfen |
+| Hosting-Anbieter (Name, Sitz, Land) | `facts.json` hosting | ☐ offen |
+| E-Mail-Anbieter für Anfragen | Datenschutz, Abschnitt Kontaktaufnahme | ☐ offen |
+| Aufbewahrung: Vorschlag 12 Monate für Anfragen ohne Auftrag, gesetzliche Frist (7 Jahre, § 132 BAO) bei Aufträgen | Datenschutz | ☐ bestätigen |
+| Antwortzeit bei Barrierefreiheits-Meldungen: Vorschlag 2 Wochen | Barrierefreiheit | ☐ bestätigen |
+
+Hinweise: Ein Cookie-Banner ist nicht nötig, solange die Website keine Cookies und keine Analyse- oder Werbedienste nutzt. Das Barrierefreiheitsgesetz (BaFG) nimmt Kleinstunternehmen (unter 10 Beschäftigte, höchstens 2 Mio. € Umsatz) bei Dienstleistungen aus; eine Pflichterklärung braucht diese Website nicht. Die Barrierefreiheits-Seite ist freiwillig und behauptet keine geprüfte Konformität. Ein Rechtsanwalt oder die WKO-Rechtsberatung sollte den Text einmal gegenlesen. Wird die Website bei GitHub Pages gehostet, muss der Hosting-Anbieter (GitHub, USA) im Datenschutz genannt sein: GitHub speichert die IP-Adressen der Besucher.

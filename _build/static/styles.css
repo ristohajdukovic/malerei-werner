@@ -446,3 +446,5 @@ svg[hidden]{display:none}
   #faq .split>div>p{display:none}
   .live,.result .bars{display:none}
 }
+
+.legal h2{margin-top:2.2em}.legal h3{font-size:1.05rem;margin:1.6em 0 .3em}.legal p{max-width:68ch}.f-prev{margin:18px 0 0;font-size:13px;color:var(--mut)}

@@ -47,7 +47,8 @@ for t in targets:
             except Exception as e: bad.append(f'{t}/{f.name}: JSON-LD #{i} invalid: {e}')
         if 'googleapis' in txt or 'gstatic' in txt or 'wa.me' in txt or 'whatsapp' in txt.lower(): bad.append(f'{t}/{f.name}: external font/WhatsApp reference')
         if t.startswith('demo') and 'noindex' not in txt: bad.append(f'{t}/{f.name}: demo page without noindex')
-        if t.startswith('demo') and 'Entwurf · keine Übermittlung' not in txt: bad.append(f'{t}/{f.name}: demo notice missing')
+        if t.startswith('demo') and 'ohne Funktion' not in txt: bad.append(f'{t}/{f.name}: demo notice missing')
+        if t.startswith('demo') and 'class="demo-bar"' in txt: bad.append(f'{t}/{f.name}: top draft bar must not be on the demo')
         if t == 'demo-details' and re.search(r'€|(drei|fünf|\d)\s+(bis\s+\w+\s+)?Arbeitstag|Preisrechner|USt', txt): bad.append(f'{t}/{f.name}: price wording in details-only build')
         for im in p.imgs:
             if 'alt' not in im: bad.append(f'{t}/{f.name}: img without alt {im.get("src")}')

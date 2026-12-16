@@ -19,5 +19,7 @@
   "form_endpoint": null,
   "whatsapp": null,
   "whatsapp_photos": false,
-  "short_url": null
+  "short_url": null,
+  "uid": null,
+  "hosting": null
 }
