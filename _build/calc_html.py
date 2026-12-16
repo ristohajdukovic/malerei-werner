@@ -85,6 +85,8 @@ def section(priced, call_html):
         okbox = ('<dl class="rf"><div><dt>Streichfläche</dt><dd id="r-area">–</dd></div></dl><ul class="sum" id="r-sum"></ul>')
         hint = 'Fläche eingeben, dann erscheint hier die Zusammenfassung Ihrer Angaben.'
         note = 'Gestrichen wird die Wand- und Deckenfläche, nicht die Bodenfläche. Wände in Bad und Küche, die meist verfliest sind, rechnen wir nicht voll mit. Türen, Fenster und Heizkörper sind nicht eingerechnet. Für die Anfrage reichen ungefähre Maße.'
+    short = 'Unverbindliche Schätzung, ersetzt kein Angebot.' if priced else 'Für die Anfrage reichen ungefähre Maße.'
+    note_html = f'<p class="note short">{short}</p><details class="basis"><summary>So wird gerechnet</summary><p class="note">{note}</p></details>'
     return f"""<section class="band" id="preise" aria-labelledby="calc-h"><div class="in">
 <div class="head2"><h2 id="calc-h">{h2}</h2><p class="lead">{lead}</p></div>
 {badge}
@@ -127,8 +129,8 @@ def section(priced, call_html):
 <div class="tblw"><table class="sizes" id="sizes"><caption>Abgezogene Fläche pro Stück, in m²</caption></table></div>
 <p class="small">Kein Maßband zur Hand? Kein Problem: Fläche und Gebäudeart reichen für eine erste Schätzung.</p></div>
 </div></details>
-<div class="c-rest">
-<p class="more-h">Genauer? Diese Angaben sind freiwillig.</p>
+<details class="c-rest" id="c-rest" open><summary class="more-h">Genauer rechnen · freiwillig</summary>
+<div class="c-more">
 <fieldset><legend>Farbe an den Wänden</legend>
 <div class="seg" data-k="col"><button type="button" data-v="w">Weiß</button><button type="button" data-v="l">Helle Farbe</button><button type="button" data-v="s">Kräftige Farbe</button></div></fieldset>
 <fieldset><legend>Zustand der Wände</legend>
@@ -140,7 +142,7 @@ def section(priced, call_html):
 <label class="chk" for="c-wp"><input id="c-wp" type="checkbox"> Alte Tapeten entfernen</label>
 </div>
 <button type="button" class="linkbtn" id="c-reset">Eingaben zurücksetzen</button>
-</div>
+</div></details>
 <aside class="result" id="result" aria-labelledby="r-h">
 <p class="rl" id="r-h">{rl}</p>
 <p class="r-hint" id="r-hint">{hint}</p>
@@ -154,6 +156,6 @@ def section(priced, call_html):
 </aside>
 </div>
 <div class="mini" id="mini" hidden><span id="mini-t"></span><a class="btn" href="#result">Ansehen</a></div>
-<p class="note">{note}</p>
+{note_html}
 </div></section>
 """

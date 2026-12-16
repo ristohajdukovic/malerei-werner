@@ -393,10 +393,11 @@ if (root) {
   // the sticky summary bar on phones steps aside while the full result or the enquiry form is on screen
   if ('IntersectionObserver' in window) {
     const seen = new Set();
-    const io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); } mini.classList.toggle('off', seen.size > 0); });
+    const io = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); } mini.classList.toggle('off', seen.size > 0); }, { rootMargin: '0px 0px -90px 0px' });
     for (const id of ['result', 'kontakt']) { const el = $(id); if (el) io.observe(el); }
   }
   drawRooms(); drawOps(); drawSizes(); paintInputs(); renderCalc();
+  { const cr = $('c-rest'); if (cr && matchMedia('(max-width: 759px)').matches) cr.open = false; }   // optional details start closed on a phone
 } else { renderForm(); }
 
 /* ---------- private example path (presentation page only) ---------- */
@@ -461,4 +462,18 @@ for (const w of document.querySelectorAll('[data-ba]')) {
     setTimeout(() => { o.remove(); busy = false; }, 1250);
   });
 }
+}
+
+
+/* ---------- before / during / after: dots follow the swipe ---------- */
+for (const box of document.querySelectorAll('.pps')) {
+  const dots = box.nextElementSibling && box.nextElementSibling.classList.contains('pps-dots') ? [...box.nextElementSibling.children] : [], cards = [...box.children];
+  if (!dots.length || cards.length < 2) continue;
+  const mark = () => {
+    const step = cards[1].offsetLeft - cards[0].offsetLeft, end = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2;
+    const i = end ? cards.length - 1 : Math.max(0, Math.min(cards.length - 1, Math.round(box.scrollLeft / (step || 1))));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  };
+  box.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  addEventListener('resize', mark); mark();
 }

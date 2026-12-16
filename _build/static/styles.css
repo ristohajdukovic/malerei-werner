@@ -396,3 +396,53 @@ svg[hidden]{display:none}
 .is-wiz .noest{display:none}
 @media(min-width:720px){.wz-opts:not(.cols){grid-template-columns:repeat(2,minmax(0,1fr))}.wz-opts.cols{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.wz-step:not([hidden]),.is-wiz[data-step=kontakt] .cstep{animation:none}.wz-bar i,.wz-o{transition:none}}
+
+/* ===== mobile pass: calm header, one primary action, swipeable before/after, lean calculator, even spacing ===== */
+.callline{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 8px;background:none;border:0;color:var(--ink);font:700 19px/1 "Figtree",sans-serif;text-decoration:none;cursor:pointer}
+.callline .ic{width:22px;height:22px;fill:currentColor;flex:none}
+.callline span{border-bottom:2px solid var(--acc);padding-bottom:2px}
+.hero .acts{display:grid;gap:4px;margin:26px 0 0;justify-items:stretch}.hero .acts .btn{width:100%;flex:none}
+.start .acts .callline{justify-self:center}
+.tl{margin:6px 0 0}.tlink{font-weight:700;color:var(--acc);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+@media(min-width:900px){.hero .acts{display:flex;align-items:center;gap:22px;margin-top:30px}.hero .acts .btn{width:auto}}
+/* swipe: one card at a time with a peek of the next */
+.pps{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:22px calc(-1*var(--gut)) 0;padding:0 var(--gut);scroll-padding-inline:var(--gut)}
+.pps::-webkit-scrollbar{display:none}
+.pps .pp{flex:0 0 86%;scroll-snap-align:start}
+.pps:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:14px}
+.pps-dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+.pps-dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .2s,background-color .2s}.pps-dots i.on{width:24px;background:var(--acc)}
+@media(min-width:720px){.pps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:24px 0 0;padding:0;scroll-snap-type:none}.pps .pp{flex:none}.pps-dots{display:none}}
+/* optional details and the method note stay closed until asked for */
+.c-rest>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:700;margin:0}
+.c-rest>summary::-webkit-details-marker{display:none}.c-rest>summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}.c-rest[open]>summary::after{content:"–"}
+.c-rest[open]>summary{margin-bottom:16px}.c-more{display:grid;gap:18px}
+.basis>summary{cursor:pointer;color:var(--acc);font-weight:700;min-height:44px;display:flex;align-items:center}.basis p{margin:6px 0 0}
+.note.short{margin:18px 0 0}
+@media(max-width:719.98px){
+  :root{--hh:68px}
+  .brand>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .brand img{width:52px;height:52px}
+  .eyebrow{margin-bottom:10px}
+  .band{padding-block:40px}.hero{padding-top:28px;padding-bottom:36px}
+  h2{margin-bottom:.4em}.head2{gap:6px}
+  .hero .lead{font-size:18px;margin:0}
+  .hero .in{gap:24px}.wall{max-width:340px}
+  .feat .lead{font-size:17px}.feat .illus{margin-top:4px}
+  .pp figcaption span{display:none}.pp figcaption b{font-size:18px}
+  .grid{margin-top:20px}.grid>*{padding:18px 18px}
+  .grid p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px}
+  /* calculator: titles and taps, no explaining */
+  #preise .head2 .lead,#preise .badge{display:none}
+  #preise .head2{margin-bottom:4px}
+  .modes legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cs-h .small,#c-hint,#op-note,.seg.cards small,.ops .small,#c-ex{display:none}
+  .ops [id^="o-e-"]{display:none}
+  .cs{margin-top:8px}.c-top{gap:22px}
+  .measure{margin-top:4px}
+  .result{margin-top:8px}
+  .more-h{margin:0}
+  .foot{padding-top:40px}
+  #faq .split>div>p{display:none}
+  .live,.result .bars{display:none}
+}

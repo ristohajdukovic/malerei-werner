@@ -45,7 +45,7 @@ with sync_playwright() as p:
     pg.click('.seg.cards [data-v="3.6"]'); pg.wait_for_timeout(150)
     check(pg.locator('.seg.cards [data-v="3.6"]').get_attribute('aria-pressed') == 'true' and eurs(pg.locator('#r-price').inner_text())[1] > flat[1], 'hoher Altbau is selectable and costs more')
     # sticky summary on phones
-    pg.evaluate("document.querySelector('#m-open').scrollIntoView({block:'center'})"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('#c-area').scrollIntoView({block:'start'})"); pg.wait_for_timeout(500)
     check(pg.locator('#mini').is_visible() and eurs(pg.locator('#mini-t').inner_text()) == eurs(pg.locator('#r-price').inner_text()), 'sticky bar shows the same range while filling in')
     pg.evaluate("document.querySelector('#result').scrollIntoView({block:'center'})"); pg.wait_for_timeout(500)
     check(pg.locator('#mini').is_hidden(), 'sticky bar steps aside when the full result is visible')

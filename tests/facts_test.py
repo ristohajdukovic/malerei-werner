@@ -51,7 +51,7 @@ check('Hasnerstraße 96/4' in T['impressum.html'] and 'Firmensitz' in T['maler-w
 check('<li>Hasnerstraße' not in T['index.html'], 'address is not in the contact box when customers do not visit')
 found = CS.scan(d, approved_claims=[], approved_services=BASE['services_approved'], all_districts=False)
 check(not found, 'claims scan: no unapproved claim or service mention in the build: ' + str({k: {p: list(v)[:1] for p, v in list(pg.items())[:2]} for k, pg in found.items()})[:700])
-check(all(k in T['start.html'] for k in ('Wohnung ausmalen lassen?', 'Projekt beschreiben', 'Projekt anfragen')) and 'noindex' in T['start.html'], 'QR landing page: headline, actions for hidden prices, noindex')
+check(all(k in T['start.html'] for k in ('Wohnung ausmalen lassen?', 'Projekt beschreiben')) and 'noindex' in T['start.html'], 'QR landing page: headline, actions for hidden prices, noindex')
 check('start.html' not in T['sitemap.xml'] and 'start.html' not in T['llms.txt'], 'QR landing page is not in sitemap or llms')
 check('"@type": "Offer"' in T['index.html'] and 'Lackier' not in re.search(r'application/ld\+json">(.*?)</script>', T['index.html'], re.S).group(1), 'structured data lists only approved services')
 # static checker on the variant

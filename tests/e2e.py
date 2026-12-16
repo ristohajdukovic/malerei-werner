@@ -41,7 +41,9 @@ with sync_playwright() as p:
     check(not any(k.startswith('werner-attach') for k in sess(pg)), 'no attachment stored on a fresh visit')
     check(pg.locator('#r-price').inner_text() == '', 'no price on first load')
     check(pg.locator('#c-area').input_value() == '', 'area empty on first load')
-    check(pg.locator('#c-ex').is_visible(), 'example is displayed separately')
+    check(pg.locator('#c-ex').is_hidden(), 'phone: no example text in the calculator')
+    pg.set_viewport_size({'width': 1000, 'height': 900}); pg.wait_for_timeout(200)
+    check(pg.locator('#c-ex').is_visible(), 'desktop: example is displayed separately')
     # example is not attachable
     check(pg.locator('#r-ok').is_hidden(), 'example is not a result')
 
@@ -54,6 +56,7 @@ with sync_playwright() as p:
 
     # 3 take example explicitly -> valid result, not attached; then attach
     pg.click('#ex-take'); pg.wait_for_timeout(200)
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(200)
     check(pg.locator('#r-ok').is_visible() and pg.locator('#c-area').input_value() == '55', 'explicit 55 m² entry gives a result')
     check(pg.locator('#est').is_visible() and pg.locator('#r-att').is_visible(), 'a finished result goes along with the enquiry by itself, visibly')
     pg.click('#r-send'); pg.wait_for_timeout(900)
@@ -86,7 +89,7 @@ with sync_playwright() as p:
     pg.evaluate("sessionStorage.setItem('werner-attach-v2:demo', JSON.stringify({fp:'x'}))"); pg.reload(); pg.wait_for_timeout(300)
     check(pg.evaluate("sessionStorage.getItem('werner-attach-v2:demo')") != '{"fp":"x"}', 'tampered attachment record is not trusted')
     # 8 64 vs 65 via the UI
-    pg.click('text=Löcher & kleine Risse'); pg.click('[data-k=h] [data-v="2.6"]'); pg.click('[data-k=furn] [data-v="1"]')
+    pg.evaluate("document.getElementById('c-rest').open = true"); pg.click('text=Löcher & kleine Risse'); pg.click('[data-k=h] [data-v="2.6"]'); pg.click('[data-k=furn] [data-v="1"]')
     vals = {}
     for a in ('64', '65'):
         pg.fill('#c-area', a); pg.wait_for_timeout(120); vals[a] = eurs(pg.locator('#r-price').inner_text())
@@ -130,7 +133,9 @@ with sync_playwright() as p:
     check(pg.locator('#anfrage').is_hidden(), 'form hidden while previewing')
     pg.click('#pv-back'); check(pg.locator('#anfrage').is_visible(), 'back to form')
     # demo phone buttons
-    pg.click('.top .call'); pg.wait_for_timeout(100)
+    check(pg.locator('.top .call').count() == 0, 'no phone icon in the header')
+    pg.goto(U('demo')); pg.wait_for_timeout(300)
+    pg.click('.hero .callline'); pg.wait_for_timeout(100)
     check('wird nichts gewählt' in pg.locator('#toast').inner_text(), 'demo call explains and does not dial')
     check(pg.url.startswith(BASE), 'no navigation away')
     check(not pg.ext, f'no external requests: {pg.ext}')

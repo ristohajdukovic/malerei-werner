@@ -172,6 +172,16 @@ def call_el(cls, demo_label='Anrufen', number=True):
     label = C['phone_show'] if number else demo_label
     return f'<a class="{cls}" href="tel:{TEL}" aria-label="Anrufen: {C["phone_show"]}">{PHONE_ICON}<span>{label}</span></a>'
 
+def acts_html(primary, cls='acts'):
+    """One primary button; the phone number sits under it as a plain line, not as a second button."""
+    return f'<div class="{cls}">{primary}{call_el("callline", "Oder anrufen", number=True)}</div>'
+
+def pps_html(panels, label):
+    """Before / during / after: one card at a time on a phone (swipe), three side by side on wide screens."""
+    n = panels.count('<figure')
+    return (f'<div class="pps" role="group" aria-roledescription="Karussell" aria-label="{label}" tabindex="0">{panels}</div>'
+            f'<div class="pps-dots" aria-hidden="true">{"<i></i>" * n}</div>')
+
 def bar_html():
     if B.demo:
         extra = '<span class="demo-tag">Testlayout mit Platzhalterbildern</span>' if B.fixture else ''
@@ -223,13 +233,11 @@ def header(home=False):
 <a class="brand" href="index.html"><img class="ink" src="assets/werner-head.webp" alt="" width="44" height="44"><span>Malerei der Werner</span></a>
 <nav class="nav" aria-label="Hauptmenü">{nav}</nav>
 <button class="theme-btn" type="button" aria-label="Dunkles Design einschalten" aria-pressed="false">{THEME_ICON}</button>
-{call_el('call', 'Anrufen', number=True)}
 <button class="burger" id="menu-btn" type="button" aria-expanded="false" aria-controls="mnav"><span class="bars" aria-hidden="true"></span><span class="lbl">Menü</span></button>
 </div>
 <nav class="mnav" id="mnav" aria-label="Mobiles Menü" hidden>
 {nav}
-{call_el('btn', 'Anrufen', number=True)}
-<a class="btn ghost" href="#kontakt">Besichtigung anfragen</a>
+<a class="btn" href="{p}#preise">{calc_label()}</a>
 </nav>
 </header>
 '''
@@ -477,7 +485,7 @@ def featured(p):
 <p class="eyebrow">Ein Projekt aus der Nähe</p>
 <h2 id="feat-h">{E(p["title"])}</h2>
 {ba_figure(pr)}
-<p><a class="btn ghost" href="{p["slug"]}.html">Ganzes Projekt ansehen</a></p>
+<p class="tl"><a class="tlink" href="{p["slug"]}.html">Ganzes Projekt ansehen</a></p>
 </div></section>'''
     panels = ''.join(room_panel(s['key'], s['label'], s['note']) for s in p['plan'])
     return f'''<section class="band feat" id="projekt" aria-labelledby="feat-h"><div class="in">
@@ -485,8 +493,8 @@ def featured(p):
 <h2 id="feat-h">{E(p["title"])}</h2>
 <p class="lead">{E(p["teaser"])}</p>
 <p class="small illus">Die drei Bilder sind Illustrationen, keine Fotos. Echte Fotos folgen mit dem ersten freigegebenen Auftrag.</p>
-<div class="pps" aria-label="Beispiel-Illustrationen: vorher, während, nachher">{panels}</div>
-<p><a class="btn ghost" href="{p["slug"]}.html">Geplanten Ablauf ansehen</a></p>
+{pps_html(panels, "Beispiel-Illustrationen: vorher, während, nachher")}
+<p class="tl"><a class="tlink" href="{p["slug"]}.html">Geplanten Ablauf ansehen</a></p>
 </div></section>'''
 
 def ba_figure(pr):
@@ -547,14 +555,14 @@ def home():
     serv = ''.join(f'<div><h3>{E(n)}</h3><p>{E(t)}</p></div>' for n, t in SERVICES)
     more = ''.join(f'<li><a href="{x["slug"]}.html">{E(x["menu"])}</a></li>' for x in EXTRA)
     feat = ''.join(featured(p) for p in exported_projects()[:1])
-    calc = calc_section(B.priced, call_el('btn ghost', 'Oder anrufen', number=False))
+    calc = calc_section(B.priced, '')
     body = f'''{header(True)}
 <main id="main">
 <section class="band hero"><div class="in">
 <div class="hero-text">
 <h1>Der freundliche Maler aus Ihrem Grätzl.</h1>
 <p class="lead">{hero_lead()}</p>
-<div class="acts"><a class="btn" href="#preise">{calc_label()}</a><a class="btn ghost" href="#kontakt">Besichtigung anfragen</a></div>
+{acts_html(f'<a class="btn" href="#preise">{calc_label()}</a>')}
 </div>
 {paint_wall()}
 </div></section>
@@ -562,7 +570,6 @@ def home():
 <section class="band soft" id="leistungen"><div class="in">
 <div class="head2"><h2>Was der Werner für Sie streicht</h2><p class="lead">Innenarbeiten für Mieter, Eigentümer{' und Hausverwaltungen' if G.svc('stiegenhaus') else ''}.</p></div>
 <div class="grid">{serv}</div>
-<div class="more"><h3>Was der Werner noch kann</h3><ul class="chips">{more}</ul></div>
 </div></section>
 {werner_section()}
 {calc}
@@ -599,7 +606,7 @@ def district(d):
 <nav class="crumbs" aria-label="Brotkrumen"><a href="index.html">Malerei der Werner</a> › Maler {d["plz"]} {E(d["name"])}</nav>
 <h1>Maler in {d["plz"]} Wien – {E(d["name"])}</h1>
 <p class="lead">{E(d["intro"])}</p>
-<div class="acts"><a class="btn" href="#kontakt">Besichtigung anfragen</a><a class="btn ghost" href="index.html#preise">{calc_label()}</a></div>
+{acts_html(f'<a class="btn" href="index.html#preise">{calc_label()}</a>')}
 <dl class="facts">
 <div><dt>Bezirk</dt><dd>{d["plz"]} Wien, {d["nr"]}. Bezirk</dd></div>
 {parts}
@@ -652,7 +659,7 @@ def landing(p):
 <nav class="crumbs" aria-label="Brotkrumen"><a href="index.html">Malerei der Werner</a> › {E(p["menu"])}</nav>
 <h1>{E(p["h1"])}</h1>
 <p class="lead">{E(p["intro"])}</p>
-<div class="acts"><a class="btn" href="#kontakt">Anfrage senden</a><a class="btn ghost" href="index.html#preise">{calc_label()}</a></div>
+{acts_html(f'<a class="btn" href="index.html#preise">{calc_label()}</a>')}
 <dl class="facts">
 <div><dt>Firmensitz</dt><dd>{E(C["street"])}, {C["zip"]} Wien</dd></div>
 {('<div><dt>Gewerbe</dt><dd>Maler und Tapezierer, Lackierer, Vergolder und Staffierer, Schilderherstellung</dd></div>') if (not G.active or (G.svc('vergolden') and G.svc('schilder'))) else ''}
@@ -697,14 +704,14 @@ def project_page(p):
 <p class="eyebrow">{E(p["idea_label"])}</p>
 <h1>{E(p["title"])}</h1>
 <p class="lead">{E(p["teaser"])}</p>
-<div class="acts"><a class="btn" href="#ablauf-plan">Geplanten Ablauf ansehen</a><a class="btn ghost" href="#kontakt">Besichtigung anfragen</a></div>
+{acts_html(f'<a class="btn" href="index.html#preise">{calc_label()}</a>')}
 </div>
 {wall('<div class="num word">Idee</div>')}
 </div></section>
 <section class="band soft" id="ablauf-plan"><div class="in">
 <h2>So soll das Projekt gezeigt werden</h2>
 <p class="lead">Es gibt noch keine Fotos und keinen ausgeführten Auftrag. Die Bilder hier sind Illustrationen eines Beispiel-Zimmers, keine Fotos der Arbeit. Sie zeigen, in welchen drei Ansichten später das echte Projekt stehen wird.</p>
-<div class="pps">{panels}</div>
+{pps_html(panels, "Beispiel-Illustrationen: vorher, während, nachher")}
 <ul class="plan">{lis}</ul>
 </div></section>'''
     else:
@@ -777,7 +784,7 @@ def start_page():
 <main id="main" class="band start"><div class="in narrow">
 <h1>Wohnung ausmalen lassen?</h1>
 <p class="lead">{'In einer Minute eine Preisschätzung bekommen oder gleich die Besichtigung anfragen.' if B.priced else 'Kurz beschreiben, was gestrichen werden soll. Der Werner meldet sich.'}</p>
-<div class="acts stack">{first}<a class="btn ghost" href="#kontakt">{'Besichtigung anfragen' if B.priced else 'Projekt anfragen'}</a>{call_el('btn ghost', 'Anrufen', number=True)}</div>
+{acts_html(first, 'acts stack')}
 {('<p class="small">Fotos schicken geht auch per WhatsApp – siehe unten.</p>') if C.get('whatsapp') and not B.demo else ''}
 </div></main>
 {cta()}
